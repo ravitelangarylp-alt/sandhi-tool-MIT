@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>सन्धि-सेतुः — Pāṇinian Sandhi Teaching Tool</title>
+
+  <!-- Google Fonts: Tiro Devanagari Sanskrit, Eczar, Laila, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Laila:wght@500;600;700&family=Tiro+Devanagari+Sanskrit:ital@0;1&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & GURUKULA ACADEMIC THEME
+       ===================================================================== */
+    :root {
+      --bg-parchment: #fdfaf2;
+      --bg-parchment-deep: #f7f1e3;
+      --bg-card: #ffffff;
+      --border-warm: #e6dcc8;
+      --border-soft: #efe7d6;
+      --maroon: #6b1d2a;
+      --maroon-dark: #4f131d;
+      --maroon-light: #f9eff1;
+      --gold: #c59b27;
+      --gold-soft: #fbf5e4;
+      --ink: #1f242d;
+      --ink-muted: #5a606c;
+
+      /* Pāṇinian Vibhakti Color System */
+      --sthani: #1d4ed8;
+      --sthani-bg: #eff6ff;
+      --sthani-border: #bfdbfe;
+
+      --adesha: #15803d;
+      --adesha-bg: #f0fdf4;
+      --adesha-border: #bbf7d0;
+
+      --para: #c2410c;
+      --para-bg: #fff7ed;
+      --para-border: #fed7aa;
+
+      --purva: #7e22ce;
+      --purva-bg: #faf5ff;
+      --purva-border: #e9d5ff;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 6px rgba(107, 29, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(107, 29, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-parchment);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .dev {
+      font-family: 'Tiro Devanagari Sanskrit', 'Laila', serif;
+    }
+
+    .dev-heading {
+      font-family: 'Eczar', 'Tiro Devanagari Sanskrit', serif;
+    }
+
+    /* Vibhakti Utility Classes */
+    .v-sthani {
+      color: var(--sthani);
+      background-color: var(--sthani-bg);
+      border: 1px solid var(--sthani-border);
+      border-radius: 6px;
+      padding: 0.05rem 0.35rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .v-adesha {
+      color: var(--adesha);
+      background-color: var(--adesha-bg);
+      border: 1px solid var(--adesha-border);
+      border-radius: 6px;
+      padding: 0.05rem 0.35rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .v-para {
+      color: var(--para);
+      background-color: var(--para-bg);
+      border: 1px solid var(--para-border);
+      border-radius: 6px;
+      padding: 0.05rem 0.35rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .v-purva {
+      color: var(--purva);
+      background-color: var(--purva-bg);
+      border: 1px solid var(--purva-border);
+      border-radius: 6px;
+      padding: 0.05rem 0.35rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .t-sthani { color: var(--sthani); font-weight: 700; }
+    .t-adesha { color: var(--adesha); font-weight: 700; }
+    .t-para { color: var(--para); font-weight: 700; }
+    .t-purva { color: var(--purva); font-weight: 700; }
+
+    /* =====================================================================
+       STICKY HEADER & VIBHAKTI LEGEND
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(253, 250, 242, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--gold);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0.65rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-warm);
+      background: var(--bg-card);
+      color: var(--maroon);
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));
+      color: #f8e5a0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Eczar', serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      border: 1px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      line-height: 1.15;
+    }
+    .brand-title h1 {
+      font-family: 'Eczar', serif;
+      font-size: 1.2rem;
+      color: var(--maroon);
+      font-weight: 700;
+    }
+    .brand-title span {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .legend-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .lp-sthani { background: var(--sthani-bg); color: var(--sthani); border-color: var(--sthani-border); }
+    .lp-sthani .dot { background: var(--sthani); }
+    .lp-adesha { background: var(--adesha-bg); color: var(--adesha); border-color: var(--adesha-border); }
+    .lp-adesha .dot { background: var(--adesha); }
+    .lp-para { background: var(--para-bg); color: var(--para); border-color: var(--para-border); }
+    .lp-para .dot { background: var(--para); }
+    .lp-purva { background: var(--purva-bg); color: var(--purva); border-color: var(--purva-border); }
+    .lp-purva .dot { background: var(--purva); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--maroon);
+      color: #fff;
+      border: 1px solid var(--maroon-dark);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-print:hover {
+      background: var(--maroon-dark);
+    }
+
+    /* =====================================================================
+       LAYOUT: SIDEBAR + MAIN WORKSPACE
+       ===================================================================== */
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 1.5rem;
+      padding: 1.25rem 1rem 3rem;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 78px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-group {
+      margin-bottom: 1rem;
+    }
+    .sidebar-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .sidebar-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--maroon);
+      background: var(--gold-soft);
+      border-left: 3px solid var(--gold);
+      padding: 0.35rem 0.6rem;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 0.45rem;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.65rem;
+      margin-bottom: 0.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      transition: all 0.15s ease;
+      color: var(--ink);
+    }
+    .nav-item:hover {
+      background: var(--bg-parchment);
+      border-color: var(--border-warm);
+    }
+    .nav-item.active {
+      background: var(--maroon-light);
+      border-color: var(--maroon);
+      color: var(--maroon-dark);
+      font-weight: 600;
+    }
+    .nav-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--bg-parchment-deep);
+      color: var(--maroon);
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .nav-item.active .nav-num {
+      background: var(--maroon);
+      color: #fff;
+    }
+    .nav-text-main {
+      font-family: 'Tiro Devanagari Sanskrit', serif;
+      font-size: 0.96rem;
+      line-height: 1.25;
+      display: block;
+    }
+    .nav-text-sub {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 15, 10, 0.45);
+      z-index: 140;
+    }
+
+    /* =====================================================================
+       MAIN CONTENT CARDS & SECTIONS
+       ===================================================================== */
+    .main-content {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .module-hero {
+      background: linear-gradient(135deg, #fffdf8 0%, var(--bg-parchment-deep) 100%);
+      border: 1px solid var(--border-warm);
+      border-top: 4px solid var(--maroon);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-cat {
+      background: var(--maroon);
+      color: #fff;
+    }
+    .badge-ref {
+      background: var(--gold-soft);
+      color: #7c5c0b;
+      border: 1px solid #e5cf8e;
+    }
+    .badge-adhikara {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+
+    .hero-title {
+      font-family: 'Eczar', serif;
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      color: var(--maroon);
+      line-height: 1.2;
+      margin-bottom: 0.35rem;
+    }
+    .hero-subtitle {
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+    }
+
+    .quick-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--border-warm);
+    }
+    .quick-jumps a {
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--maroon);
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .quick-jumps a:hover {
+      background: var(--maroon);
+      color: #fff;
+      border-color: var(--maroon);
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 86px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .card-kicker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      display: block;
+    }
+
+    .card-title {
+      font-family: 'Eczar', serif;
+      font-size: 1.35rem;
+      color: var(--maroon);
+      line-height: 1.25;
+    }
+    .card-title span {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    /* Section 1: Sūtra Box */
+    .sutra-stage {
+      background: var(--bg-parchment);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+      margin-bottom: 1.15rem;
+    }
+    .sutra-samhita {
+      font-family: 'Eczar', serif;
+      font-size: clamp(1.45rem, 2.8vw, 2.1rem);
+      color: var(--maroon-dark);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+    .sutra-words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+    .sutra-word-btn {
+      font-family: 'Tiro Devanagari Sanskrit', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      padding: 0.4rem 0.9rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sutra-word-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+    .sw-sthani { background: var(--sthani-bg); color: var(--sthani); border: 2px solid var(--sthani-border); }
+    .sw-adesha { background: var(--adesha-bg); color: var(--adesha); border: 2px solid var(--adesha-border); }
+    .sw-para { background: var(--para-bg); color: var(--para); border: 2px solid var(--para-border); }
+    .sw-purva { background: var(--purva-bg); color: var(--purva); border: 2px solid var(--purva-border); }
+    .sw-neutral { background: #f3f4f6; color: #374151; border: 2px solid #d1d5db; }
+
+    .vibhakti-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .v-card {
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+      border: 1px solid var(--border-warm);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .v-card.highlight {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.35);
+    }
+    .v-card-sthani { background: var(--sthani-bg); border-color: var(--sthani-border); }
+    .v-card-adesha { background: var(--adesha-bg); border-color: var(--adesha-border); }
+    .v-card-para { background: var(--para-bg); border-color: var(--para-border); }
+    .v-card-purva { background: var(--purva-bg); border-color: var(--purva-border); }
+    .v-card-neutral { background: #f9fafb; border-color: #e5e7eb; }
+
+    .v-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+    .v-card-word {
+      font-family: 'Tiro Devanagari Sanskrit', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .v-card-case {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    .v-card-role {
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    .v-card-meaning {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.8);
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+    }
+
+    /* Section 2: Meanings */
+    .meaning-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .meaning-box {
+      background: var(--bg-parchment);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+    }
+    .meaning-box h3 {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--maroon);
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+    .meaning-skt {
+      font-family: 'Tiro Devanagari Sanskrit', serif;
+      font-size: 1.12rem;
+      line-height: 1.75;
+    }
+    .meaning-eng {
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: #2d3440;
+    }
+
+    /* Section 3: Process Chart Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-warm);
+    }
+    table.prakriya-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+    }
+    table.prakriya-table th {
+      background: var(--bg-parchment-deep);
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-bottom: 2px solid var(--border-warm);
+      color: var(--maroon-dark);
+    }
+    table.prakriya-table td {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 0.98rem;
+      vertical-align: middle;
+    }
+    table.prakriya-table tr:last-child td {
+      border-bottom: none;
+    }
+    table.prakriya-table tr:hover td {
+      background: #fffdf8;
+    }
+
+    /* Section 4: Interactive Stepper */
+    .ex-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .ex-tab {
+      font-family: 'Tiro Devanagari Sanskrit', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-warm);
+      background: var(--bg-parchment);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ex-tab:hover {
+      border-color: var(--maroon);
+    }
+    .ex-tab.active {
+      background: var(--maroon);
+      color: #fff;
+      border-color: var(--maroon);
+    }
+
+    .stepper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--bg-parchment);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-warm);
+      background: #fff;
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-parchment-deep);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--maroon);
+      color: #fff;
+      border-color: var(--maroon-dark);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--maroon-dark);
+    }
+    .btn-gold {
+      background: var(--gold-soft);
+      color: #7c5c0b;
+      border-color: #e5cf8e;
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: #f5e6bd;
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .step-card {
+      background: #fffdf9;
+      border: 1px solid var(--border-warm);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.15rem;
+    }
+    .step-card-final {
+      border-left-color: var(--adesha);
+      background: #f8fdf9;
+    }
+    .step-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--maroon);
+      margin-bottom: 0.25rem;
+    }
+    .step-expr {
+      font-family: 'Tiro Devanagari Sanskrit', serif;
+      font-size: 1.35rem;
+      line-height: 1.6;
+      margin: 0.35rem 0;
+    }
+    .step-note {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* Section 5 & 6: Interactive Exercises */
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid #e5cf8e;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--maroon-dark);
+    }
+
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .ex-item {
+      background: var(--bg-parchment);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+    }
+
+    .story-line-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+    .line-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--maroon);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .story-text {
+      font-family: 'Tiro Devanagari Sanskrit', serif;
+      font-size: 1.22rem;
+      line-height: 1.65;
+    }
+    .target-word {
+      background: #fef3c7;
+      color: var(--maroon-dark);
+      border: 1px solid #f59e0b;
+      padding: 0.05rem 0.45rem;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .opt-chip {
+      font-family: 'Tiro Devanagari Sanskrit', serif;
+      font-size: 1rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-warm);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .opt-chip:hover {
+      border-color: var(--maroon);
+      background: var(--maroon-light);
+    }
+    .opt-chip.correct {
+      background: var(--adesha-bg);
+      border-color: var(--adesha);
+      color: var(--adesha);
+      font-weight: 700;
+    }
+    .opt-chip.wrong {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #dc2626;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .skt-input {
+      font-family: 'Tiro Devanagari Sanskrit', serif;
+      font-size: 1rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid #d4c6ab;
+      background: #fff;
+      min-width: 210px;
+      flex: 1;
+      max-width: 290px;
+    }
+    .skt-input:focus {
+      outline: none;
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 3px rgba(107, 29, 42, 0.12);
+    }
+
+    .feedback-msg {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .fb-ok { color: var(--adesha); }
+    .fb-err { color: #dc2626; }
+    .fb-info { color: var(--sthani); }
+
+    .answer-drawer {
+      margin-top: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      background: #fff;
+      border: 1px dashed var(--border-warm);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .answer-drawer.open {
+      display: block;
+    }
+
+    .blank-prompt {
+      font-family: 'Tiro Devanagari Sanskrit', serif;
+      font-size: 1.22rem;
+      margin-bottom: 0.6rem;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border-warm);
+      margin-top: 1rem;
+    }
+
+    /* =====================================================================
+       RESPONSIVE MOBILE DRAWER
+       ===================================================================== */
+    @media (max-width: 980px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .menu-btn {
+        display: inline-flex;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 295px;
+        max-width: 85vw;
+        max-height: 100vh;
+        border-radius: 0;
+        z-index: 150;
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-overlay.open {
+        display: block;
+      }
+      .card, .module-hero {
+        padding: 1.15rem;
+      }
+    }
+
+    /* =====================================================================
+       CLEAN PRINT / SAVE AS PDF STYLES
+       ===================================================================== */
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .sidebar, .sidebar-overlay, .menu-btn, .btn-print, .quick-jumps,
+      .stepper-bar, .ex-tabs, .options-row, .input-row, .footer {
+        display: none !important;
+      }
+      .topbar {
+        position: static !important;
+        border-bottom: 2px solid #000;
+        box-shadow: none;
+      }
+      .app-shell {
+        display: block !important;
+        padding: 0 !important;
+      }
+      .card, .module-hero {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        break-inside: avoid;
+        margin-bottom: 1rem;
+      }
+      .answer-drawer {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =================================================================== -->
+  <!-- STICKY HEADER WITH PĀṆINIAN VIBHAKTI COLOR-CODING LEGEND            -->
+  <!-- =================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle Sandhi Menu">☰</button>
+        <div class="brand-emblem">सं</div>
+        <div class="brand-title">
+          <h1>सन्धि-सेतुः</h1>
+          <span>Pāṇinian Sandhi Teaching Tool</span>
+        </div>
+      </div>
+
+      <!-- Always-Visible Vibhakti Legend -->
+      <div class="legend-bar" aria-label="Paninian Vibhakti Color Key">
+        <span class="legend-pill lp-sthani"><span class="dot"></span><span class="dev">षष्ठी</span> (6th) = <span class="dev">स्थानी</span></span>
+        <span class="legend-pill lp-adesha"><span class="dot"></span><span class="dev">प्रथमा</span> (1st) = <span class="dev">आदेशः</span></span>
+        <span class="legend-pill lp-para"><span class="dot"></span><span class="dev">सप्तमी</span> (7th) = <span class="dev">परनिमित्तम्</span></span>
+        <span class="legend-pill lp-purva"><span class="dot"></span><span class="dev">पञ्चमी</span> (5th) = <span class="dev">पूर्वनिमित्तम्</span></span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- =================================================================== -->
+  <!-- MAIN APPLICATION SHELL                                              -->
+  <!-- =================================================================== -->
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Sandhi Modules">
+      <div id="sidebarContent"></div>
+    </aside>
+
+    <!-- Active Sandhi Module Workspace -->
+    <main class="main-content" id="mainWorkspace"></main>
+  </div>
+
+  <footer class="footer">
+    <div class="dev" style="font-size: 1rem; color: var(--maroon); margin-bottom: 0.2rem;">शुभं भवतु • संस्कृतं पठतु, संस्कृतं वदतु</div>
+    <div>सन्धि-सेतुः — Complete 13-Module Pāṇinian Sandhi Refresher for Sanskrit Students</div>
+  </footer>
+
+  <!-- =================================================================== -->
+  <!-- COMPLETE 13-MODULE DATA & INTERACTIVE ENGINE                        -->
+  <!-- =================================================================== -->
+  <script>
+    const SANDHI_DATA = [
+      // =================================================================
+      // CATEGORY A: अच्-सन्धिः (VOWEL SANDHI) — 8 MODULES
+      // =================================================================
+      {
+        id: 'yan',
+        num: 1,
+        category: 'अच्-सन्धिः (Vowel Sandhi)',
+        title: 'यण् सन्धिः',
+        engTitle: 'Yaṇ Sandhi (Semivowel Substitution)',
+        sutraSamhita: 'इको यणचि',
+        sutraRef: 'अष्टाध्यायी 6.1.77',
+        adhikara: null,
+        sutraWords: [
+          { word: 'इकः', vibhakti: 'षष्ठी (6th)', role: 'स्थानी (Sthānī)', type: 'sthani', meaning: 'इ, ई, उ, ऊ, ऋ, ॠ, ऌ — final vowel of the first word.' },
+          { word: 'यण्', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Ādeśa)', type: 'adesha', meaning: 'य्, व्, र्, ल् — corresponding semivowel substitute.' },
+          { word: 'अचि', vibhakti: 'सप्तमी (7th)', role: 'परनिमित्तम् (Para-nimitta)', type: 'para', meaning: 'असवर्णः स्वरः — any dissimilar following vowel.' }
+        ],
+        meaningSkt: '<span class="t-para">अचि (असवर्णे स्वरे) परे</span> <span class="t-sthani">इकः (इ, उ, ऋ, ऌ वर्णानां)</span> स्थाने क्रमेण <span class="t-adesha">यण् (य्, व्, र्, ल्)</span> आदेशः भवति।',
+        meaningEng: 'When followed by <span class="t-para">any dissimilar vowel (ac)</span>, the vowels <span class="t-sthani">i/ī, u/ū, ṛ/ṝ, ḷ (ik)</span> are respectively replaced by the semivowels <span class="t-adesha">y, v, r, l (yaṇ)</span>.',
+        chartColumns: ['स्थानी (षष्ठी)', '+ परनिमित्तम् (सप्तमी)', '→ आदेशः (प्रथमा)', 'उदाहरणम्'],
+        chartRows: [
+          ['<span class="v-sthani">इ / ई</span>', '<span class="v-para">असवर्णः स्वरः</span>', '<span class="v-adesha">य्</span>', 'प्रति + एकम् = <strong>प्रत्येकम्</strong>'],
+          ['<span class="v-sthani">उ / ऊ</span>', '<span class="v-para">असवर्णः स्वरः</span>', '<span class="v-adesha">व्</span>', 'मधु + अरिः = <strong>मध्वरिः</strong>'],
+          ['<span class="v-sthani">ऋ / ॠ</span>', '<span class="v-para">असवर्णः स्वरः</span>', '<span class="v-adesha">र्</span>', 'पितृ + आज्ञा = <strong>पित्राज्ञा</strong>'],
+          ['<span class="v-sthani">ऌ</span>', '<span class="v-para">असवर्णः स्वरः</span>', '<span class="v-adesha">ल्</span>', 'ऌ + आकृतिः = <strong>लाकृतिः</strong>']
+        ],
+        examples: [
+          {
+            label: 'इति + आदि = इत्यादि',
+            steps: [
+              { title: '1. वर्णविश्लेषणम् (Isolate Vowels)', expr: 'इत् + <span class="v-sthani">इ</span> + <span class="v-para">आ</span> + दि', note: 'Final इ (Sthānī) meets dissimilar vowel आ (Para-nimitta).' },
+              { title: '2. सूत्र-प्रवृत्तिः (इको यणचि 6.1.77)', expr: '<span class="v-sthani">इ</span> → <span class="v-adesha">य्</span> (परनिमित्तम्: <span class="v-para">आ</span>)', note: 'इ is replaced by य्; आ remains unchanged.' },
+              { title: '3. आदेशः (Substitution)', expr: 'इत् + <span class="v-adesha">य्</span> + <span class="v-para">आ</span> + दि', note: 'त् + य् + आ combines as त्या.' },
+              { title: '4. वर्णसंयोजनम् (Final Form)', expr: '<strong>इत्यादि</strong>', note: 'Complete Yaṇ Sandhi form.' }
+            ]
+          },
+          {
+            label: 'सुधी + उपास्यः = सुध्युपास्यः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'सुध् + <span class="v-sthani">ई</span> + <span class="v-para">उ</span> + पास्यः', note: 'Long ई is followed by dissimilar vowel उ.' },
+              { title: '2. सूत्र-प्रवृत्तिः (इको यणचि 6.1.77)', expr: '<span class="v-sthani">ई</span> → <span class="v-adesha">य्</span> (परनिमित्तम्: <span class="v-para">उ</span>)', note: 'ई is replaced by य्.' },
+              { title: '3. आदेशः', expr: 'सुध् + <span class="v-adesha">य्</span> + <span class="v-para">उ</span> + पास्यः', note: 'ध् + य् + उ = ध्यु.' },
+              { title: '4. वर्णसंयोजनम्', expr: '<strong>सुध्युपास्यः</strong>', note: 'Classic Siddhānta Kaumudī example.' }
+            ]
+          },
+          {
+            label: 'मधु + अरिः = मध्वरिः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'मध् + <span class="v-sthani">उ</span> + <span class="v-para">अ</span> + रिः', note: 'Final उ meets dissimilar vowel अ.' },
+              { title: '2. सूत्र-प्रवृत्तिः', expr: '<span class="v-sthani">उ</span> → <span class="v-adesha">व्</span> (परनिमित्तम्: <span class="v-para">अ</span>)', note: 'उ is replaced by व्.' },
+              { title: '3. आदेशः', expr: 'मध् + <span class="v-adesha">व्</span> + <span class="v-para">अ</span> + रिः', note: 'ध् + व् + अ = ध्व.' },
+              { title: '4. वर्णसंयोजनम्', expr: '<strong>मध्वरिः</strong>', note: 'Final form.' }
+            ]
+          },
+          {
+            label: 'पितृ + आज्ञा = पित्राज्ञा',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'पित् + <span class="v-sthani">ऋ</span> + <span class="v-para">आ</span> + ज्ञा', note: 'Final ऋ meets dissimilar vowel आ.' },
+              { title: '2. सूत्र-प्रवृत्तिः', expr: '<span class="v-sthani">ऋ</span> → <span class="v-adesha">र्</span> (परनिमित्तम्: <span class="v-para">आ</span>)', note: 'ऋ is replaced by र्.' },
+              { title: '3. आदेशः', expr: 'पित् + <span class="v-adesha">र्</span> + <span class="v-para">आ</span> + ज्ञा', note: 'त् + र् + आ = त्रा.' },
+              { title: '4. वर्णसंयोजनम्', expr: '<strong>पित्राज्ञा</strong>', note: 'Final form.' }
+            ]
+          }
+        ],
+        story: [
+          { before: 'एकस्मिन् ग्रामे एकः ', target: 'सुध्युपास्यः', after: ' गुरुः वसति स्म।', answer: 'सुधी + उपास्यः', options: ['सुधी + उपास्यः', 'सुधि + उपास्यः', 'सुधु + उपास्यः'], explain: 'सुध् + ई (स्थानी) + उ (परनिमित्तम्) → य् (आदेशः)' },
+          { before: 'सः ', target: 'प्रत्येकं', after: ' छात्रं स्नेहेन पाठयति स्म।', answer: 'प्रति + एकम्', options: ['प्रत्य + एकम्', 'प्रति + एकम्', 'प्रती + अकम्'], explain: 'प्रत् + इ + ए → य्' },
+          { before: 'एकदा सः ', target: 'अत्युत्तमं', after: ' फलं छात्रेभ्यः अददात्।', answer: 'अति + उत्तमम्', options: ['अति + उत्तमम्', 'अत्य + उत्तमम्', 'अतु + उत्तमम्'], explain: 'अत् + इ + उ → य्' },
+          { before: 'छात्राः ', target: 'पित्राज्ञाम्', after: ' इव गुरोः वचनं पालयन्ति स्म।', answer: 'पितृ + आज्ञाम्', options: ['पित्र + आज्ञाम्', 'पितृ + आज्ञाम्', 'पितरि + आज्ञाम्'], explain: 'पित् + ऋ + आ → र्' },
+          { before: '', target: 'इत्यादि', after: ' कथां श्रुत्वा सर्वे प्रसन्नाः अभवन्।', answer: 'इति + आदि', options: ['इति + आदि', 'इत्य + आदि', 'इती + अदि'], explain: 'इत् + इ + आ → य्' }
+        ],
+        blanks: [
+          { prompt: 'यद्<span class="t-sthani">इ</span> + <span class="t-para">अ</span>पि', answer: 'यद्यपि', chips: ['यद्यपि', 'यदपि', 'यदिपि'] },
+          { prompt: 'स्<span class="t-sthani">उ</span> + <span class="t-para">आ</span>गतम्', answer: 'स्वागतम्', chips: ['सुगतम्', 'स्वागतम्', 'सवागतम्'] },
+          { prompt: 'गुर्<span class="t-sthani">उ</span> + <span class="t-para">आ</span>देशः', answer: 'गुर्वादेशः', chips: ['गुरुदेशः', 'गुर्वादेशः', 'गुर आदेशः'] },
+          { prompt: 'मात्<span class="t-sthani">ऋ</span> + <span class="t-para">उ</span>पदेशः', answer: 'मात्रुपदेशः', chips: ['मात्रुपदेशः', 'मातृपदेशः', 'मात्रोपदेशः'] },
+          { prompt: 'अत्<span class="t-sthani">इ</span> + <span class="t-para">आ</span>चारः', answer: 'अत्याचारः', chips: ['अतिचारः', 'अत्याचारः', 'अताचारः'] }
+        ]
+      },
+
+      // 2. अयादि / यान्तादेश सन्धिः
+      {
+        id: 'ayadi',
+        num: 2,
+        category: 'अच्-सन्धिः (Vowel Sandhi)',
+        title: 'अयादि / यान्तादेश सन्धिः',
+        engTitle: 'Ayādi Sandhi (Diphthong Resolution)',
+        sutraSamhita: 'एचोऽयवायावः',
+        sutraRef: 'अष्टाध्यायी 6.1.78',
+        adhikara: null,
+        sutraWords: [
+          { word: 'एचः', vibhakti: 'षष्ठी (6th)', role: 'स्थानी (Sthānī)', type: 'sthani', meaning: 'ए, ओ, ऐ, औ — the four diphthongs (ec pratyāhāra).' },
+          { word: 'अयवायावः', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Ādeśa)', type: 'adesha', meaning: 'अय्, अव्, आय्, आव् — respective substitutes.' },
+          { word: '(अचि)', vibhakti: 'सप्तमी (7th)', role: 'परनिमित्तम् (Anuvṛtti)', type: 'para', meaning: 'Any following vowel (carried down from 6.1.77).' }
+        ],
+        meaningSkt: '<span class="t-para">अचि (स्वरे) परे</span> <span class="t-sthani">एचः (ए, ओ, ऐ, औ)</span> स्थाने यथासङ्ख्यं <span class="t-adesha">अय्, अव्, आय्, आव्</span> आदेशाः भवन्ति।',
+        meaningEng: 'When followed by <span class="t-para">any vowel (ac)</span>, the diphthongs <span class="t-sthani">e, o, ai, au (ec)</span> are respectively replaced by <span class="t-adesha">ay, av, āy, āv</span>.',
+        chartColumns: ['स्थानी (षष्ठी)', '+ परनिमित्तम् (सप्तमी)', '→ आदेशः (प्रथमा)', 'उदाहरणम्'],
+        chartRows: [
+          ['<span class="v-sthani">ए</span>', '<span class="v-para">स्वरः (अच्)</span>', '<span class="v-adesha">अय्</span>', 'ने + अनम् = <strong>नयनम्</strong>'],
+          ['<span class="v-sthani">ओ</span>', '<span class="v-para">स्वरः (अच्)</span>', '<span class="v-adesha">अव्</span>', 'भो + अति = <strong>भवति</strong>'],
+          ['<span class="v-sthani">ऐ</span>', '<span class="v-para">स्वरः (अच्)</span>', '<span class="v-adesha">आय्</span>', 'नै + अकः = <strong>नायकः</strong>'],
+          ['<span class="v-sthani">औ</span>', '<span class="v-para">स्वरः (अच्)</span>', '<span class="v-adesha">आव्</span>', 'पौ + अकः = <strong>पावकः</strong>']
+        ],
+        examples: [
+          {
+            label: 'हरे + ए = हरये',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'हर् + <span class="v-sthani">ए</span> + <span class="v-para">ए</span>', note: 'Final ए of हरे is followed by vowel ए.' },
+              { title: '2. सूत्र-प्रवृत्तिः (एचोऽयवायावः 6.1.78)', expr: '<span class="v-sthani">ए</span> → <span class="v-adesha">अय्</span> (परनिमित्तम्: <span class="v-para">ए</span>)', note: 'ए is replaced by अय्.' },
+              { title: '3. आदेशः', expr: 'हर् + <span class="v-adesha">अय्</span> + <span class="v-para">ए</span>', note: 'र् + अ = र; य् + ए = ये.' },
+              { title: '4. वर्णसंयोजनम्', expr: '<strong>हरये</strong>', note: 'Dative singular of हरि.' }
+            ]
+          },
+          {
+            label: 'विष्णो + ए = विष्णवे',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'विष्ण् + <span class="v-sthani">ओ</span> + <span class="v-para">ए</span>', note: 'Final ओ meets vowel ए.' },
+              { title: '2. सूत्र-प्रवृत्तिः', expr: '<span class="v-sthani">ओ</span> → <span class="v-adesha">अव्</span> (परनिमित्तम्: <span class="v-para">ए</span>)', note: 'ओ is replaced by अव्.' },
+              { title: '3. आदेशः', expr: 'विष्ण् + <span class="v-adesha">अव्</span> + <span class="v-para">ए</span>', note: 'ण् + अ = ण; व् + ए = वे.' },
+              { title: '4. वर्णसंयोजनम्', expr: '<strong>विष्णवे</strong>', note: 'Dative singular of विष्णु.' }
+            ]
+          },
+          {
+            label: 'नै + अकः = नायकः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'न् + <span class="v-sthani">ऐ</span> + <span class="v-para">अ</span> + कः', note: 'Final ऐ meets vowel अ.' },
+              { title: '2. सूत्र-प्रवृत्तिः', expr: '<span class="v-sthani">ऐ</span> → <span class="v-adesha">आय्</span> (परनिमित्तम्: <span class="v-para">अ</span>)', note: 'ऐ is replaced by आय्.' },
+              { title: '3. आदेशः', expr: 'न् + <span class="v-adesha">आय्</span> + <span class="v-para">अ</span> + कः', note: 'न् + आ = ना; य् + अ = य.' },
+              { title: '4. वर्णसंयोजनम्', expr: '<strong>नायकः</strong>', note: 'Final form.' }
+            ]
+          },
+          {
+            label: 'पौ + अकः = पावकः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'प् + <span class="v-sthani">औ</span> + <span class="v-para">अ</span> + कः', note: 'Final औ meets vowel अ.' },
+              { title: '2. सूत्र-प्रवृत्तिः', expr: '<span class="v-sthani">औ</span> → <span class="v-adesha">आव्</span> (परनिमित्तम्: <span class="v-para">अ</span>)', note: 'औ is replaced by आव्.' },
+              { title: '3. आदेशः', expr: 'प् + <span class="v-adesha">आव्</span> + <span class="v-para">अ</span> + कः', note: 'प् + आ = पा; व् + अ = व.' },
+              { title: '4. वर्णसंयोजनम्', expr: '<strong>पावकः</strong>', note: 'Final form (fire).' }
+            ]
+          }
+        ],
+        story: [
+          { before: 'भक्तः प्रातः ', target: 'हरये', after: ' नमः इति वदति।', answer: 'हरे + ए', options: ['हरे + ए', 'हरि + ए', 'हरा + ए'], explain: 'ए (स्थानी) + ए (परनिमित्तम्) → अय् (आदेशः)' },
+          { before: 'सः ', target: 'नयनाभ्यां', after: ' देवालयं पश्यति।', answer: 'ने + अनाभ्याम्', options: ['ने + अनाभ्याम्', 'नै + अनाभ्याम्', 'नो + अनाभ्याम्'], explain: 'ने + अनम् = नयनम् (ए → अय्)' },
+          { before: 'यज्ञे ', target: 'पावकः', after: ' उज्ज्वलं ज्वलति।', answer: 'पौ + अकः', options: ['पो + अकः', 'पौ + अकः', 'पै + अकः'], explain: 'औ → आव् (पौ + अकः = पावकः)' },
+          { before: 'तत्र एकः उत्तमः ', target: 'गायकः', after: ' स्तोत्रं गायति।', answer: 'गै + अकः', options: ['गे + अकः', 'गै + अकः', 'गौ + अकः'], explain: 'ऐ → आय् (गै + अकः = गायकः)' },
+          { before: 'सः ', target: 'भवनं', after: ' गत्वा विश्रामं करोति।', answer: 'भो + अनम्', options: ['भो + अनम्', 'भौ + अनम्', 'भे + अनम्'], explain: 'ओ → अव् (भो + अनम् = भवनम्)' }
+        ],
+        blanks: [
+          { prompt: 'श<span class="t-sthani">े</span> + <span class="t-para">अ</span>नम्', answer: 'शयनम्', chips: ['शयनम्', 'शायनम्', 'शवनम्'] },
+          { prompt: 'भ<span class="t-sthani">ो</span> + <span class="t-para">अ</span>ति', answer: 'भवति', chips: ['भावति', 'भवति', 'भयति'] },
+          { prompt: 'न<span class="t-sthani">ौ</span> + <span class="t-para">इ</span>कः', answer: 'नाविकः', chips: ['नविकः', 'नाविकः', 'नायिकः'] },
+          { prompt: 'प<span class="t-sthani">ो</span> + <span class="t-para">अ</span>नः', answer: 'पवनः', chips: ['पावनः', 'पवनः', 'पयनः'] },
+          { prompt: 'गुर<span class="t-sthani">ो</span> + <span class="t-para">ए</span>', answer: 'गुरवे', chips: ['गुरवे', 'गुरावे', 'गुरये'] }
+        ]
+      },
+
+      // 3. गुण सन्धिः
+      {
+        id: 'guna',
+        num: 3,
+        category: 'अच्-सन्धिः (Vowel Sandhi)',
+        title: 'गुण सन्धिः',
+        engTitle: 'Guṇa Sandhi (Single Substitute)',
+        sutraSamhita: 'आद्गुणः',
+        sutraRef: 'अष्टाध्यायी 6.1.87',
+        adhikara: 'अधिकारः — एकः पूर्वपरयोः (6.1.84): Single substitute for BOTH preceding & following vowels',
+        sutraWords: [
+          { word: 'आत्', vibhakti: 'पञ्चमी (5th)', role: 'पूर्वनिमित्तम् (Pūrva-nimitta)', type: 'purva', meaning: 'अ / आ — preceding vowel.' },
+          { word: '(अचि)', vibhakti: 'सप्तमी (7th)', role: 'परनिमित्तम् (Anuvṛtti)', type: 'para', meaning: 'इ/ई, उ/ऊ, ऋ/ॠ, ऌ — following vowel.' },
+          { word: 'गुणः', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Ādeśa)', type: 'adesha', meaning: 'ए, ओ, अर्, अल् — single Guṇa substitute for both!' }
+        ],
+        meaningSkt: '<span class="t-purva">अवर्णात् (अ/आ)</span> <span class="t-para">अचि (इ, उ, ऋ, ऌ) परे</span> <span class="t-sthani">पूर्वपरयोः उभयोः स्थाने</span> एकः <span class="t-adesha">गुणः (ए, ओ, अर्, अल्)</span> आदेशः भवति।',
+        meaningEng: 'When <span class="t-purva">a/ā</span> is followed by <span class="t-para">i/ī, u/ū, ṛ/ṝ, or ḷ</span>, <span class="t-sthani">both vowels together</span> are replaced by a single <span class="t-adesha">Guṇa vowel (e, o, ar, al)</span>.',
+        chartColumns: ['पूर्वनिमित्तम् (पञ्चमी)', '+ परनिमित्तम् (सप्तमी)', '→ एकादेशः (प्रथमा)', 'उदाहरणम्'],
+        chartRows: [
+          ['<span class="v-purva">अ / आ</span>', '<span class="v-para">इ / ई</span>', '<span class="v-adesha">ए</span>', 'उप + इन्द्रः = <strong>उपेन्द्रः</strong>'],
+          ['<span class="v-purva">अ / आ</span>', '<span class="v-para">उ / ऊ</span>', '<span class="v-adesha">ओ</span>', 'गङ्गा + उदकम् = <strong>गङ्गोदकम्</strong>'],
+          ['<span class="v-purva">अ / आ</span>', '<span class="v-para">ऋ / ॠ</span>', '<span class="v-adesha">अर्</span>', 'महा + ऋषिः = <strong>महर्षिः</strong>'],
+          ['<span class="v-purva">अ / आ</span>', '<span class="v-para">ऌ</span>', '<span class="v-adesha">अल्</span>', 'तव + ऌकारः = <strong>तवल्कारः</strong>']
+        ],
+        examples: [
+          {
+            label: 'उप + इन्द्रः = उपेन्द्रः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'उप् + <span class="v-purva">अ</span> + <span class="v-para">इ</span> + न्द्रः', note: 'Preceding अ meets following इ.' },
+              { title: '2. एकादेशः (आद्गुणः 6.1.87)', expr: '(<span class="v-purva">अ</span> + <span class="v-para">इ</span>) → <span class="v-adesha">ए</span>', note: 'Under एकः पूर्वपरयोः, BOTH vowels merge into one Guṇa vowel ए.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'उप् + <span class="v-adesha">ए</span> + न्द्रः = <strong>उपेन्द्रः</strong>', note: 'Final form.' }
+            ]
+          },
+          {
+            label: 'गङ्गा + उदकम् = गङ्गोदकम्',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'गङ्ग् + <span class="v-purva">आ</span> + <span class="v-para">उ</span> + दकम्', note: 'Preceding आ meets following उ.' },
+              { title: '2. एकादेशः (आद्गुणः 6.1.87)', expr: '(<span class="v-purva">आ</span> + <span class="v-para">उ</span>) → <span class="v-adesha">ओ</span>', note: 'Both merge into single Guṇa vowel ओ.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'गङ्ग् + <span class="v-adesha">ओ</span> + दकम् = <strong>गङ्गोदकम्</strong>', note: 'Final form.' }
+            ]
+          },
+          {
+            label: 'महा + ऋषिः = महर्षिः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'मह् + <span class="v-purva">आ</span> + <span class="v-para">ऋ</span> + षिः', note: 'Preceding आ meets following ऋ.' },
+              { title: '2. एकादेशः (आद्गुणः + उरण् रपरः)', expr: '(<span class="v-purva">आ</span> + <span class="v-para">ऋ</span>) → <span class="v-adesha">अर्</span>', note: 'Guṇa अ becomes रपर (अर्) by उरण् रपरः (1.1.51).' },
+              { title: '3. वर्णसंयोजनम्', expr: 'मह् + <span class="v-adesha">अर्</span> + षिः = <strong>महर्षिः</strong>', note: 'Final form.' }
+            ]
+          }
+        ],
+        story: [
+          { before: 'वने एकः प्रसिद्धः ', target: 'महर्षिः', after: ' तपः करोति स्म।', answer: 'महा + ऋषिः', options: ['महा + ऋषिः', 'मह + अर्षिः', 'महि + ऋषिः'], explain: 'आ + ऋ → अर् (गुणः)' },
+          { before: 'प्रातःकाले ', target: 'सूर्योदयः', after: ' अतिसुन्दरः भवति।', answer: 'सूर्य + उदयः', options: ['सूर्य + उदयः', 'सूर्या + दयः', 'सूर्यो + उदयः'], explain: 'अ + उ → ओ (गुणः)' },
+          { before: 'सः ', target: 'गङ्गोदकं', after: ' पीत्वा पूजां करोति।', answer: 'गङ्गा + उदकम्', options: ['गङ्ग + दकम्', 'गङ्गा + उदकम्', 'गङ्गो + उदकम्'], explain: 'आ + उ → ओ (गुणः)' },
+          { before: 'तस्य शिष्यः ', target: 'गणेशः', after: ' अतिमेधावी आसीत्।', answer: 'गण + ईशः', options: ['गण + इशः', 'गण + ईशः', 'गणा + ईशः'], explain: 'अ + ई → ए (गुणः)' },
+          { before: 'सः सदैव ', target: 'परोपकारं', after: ' करोति स्म।', answer: 'पर + उपकारम्', options: ['पर + उपकारम्', 'परो + उपकारम्', 'परा + पकारम्'], explain: 'अ + उ → ओ (गुणः)' }
+        ],
+        blanks: [
+          { prompt: 'नर<span class="t-purva">अ</span> + <span class="t-para">इ</span>न्द्रः (नर + इन्द्रः)', answer: 'नरेन्द्रः', chips: ['नरेन्द्रः', 'नराइन्द्रः', 'नरैन्द्रः'] },
+          { prompt: 'महा + <span class="t-para">उ</span>त्सवः', answer: 'महोत्सवः', chips: ['महोत्सवः', 'महौत्सवः', 'महात्सवः'] },
+          { prompt: 'देव + <span class="t-para">ऋ</span>षिः', answer: 'देवर्षिः', chips: ['देवर्षिः', 'देवारिषिः', 'देवऋषिः'] },
+          { prompt: 'रमा + <span class="t-para">ई</span>शः', answer: 'रमेशः', chips: ['रमेशः', 'रमैशः', 'रमाशः'] },
+          { prompt: 'हित + <span class="t-para">उ</span>पदेशः', answer: 'हितोपदेशः', chips: ['हितोपदेशः', 'हितौपदेशः', 'हितुपदेशः'] }
+        ]
+      },
+
+      // 4. वृद्धि सन्धिः
+      {
+        id: 'vriddhi',
+        num: 4,
+        category: 'अच्-सन्धिः (Vowel Sandhi)',
+        title: 'वृद्धि सन्धिः',
+        engTitle: 'Vṛddhi Sandhi (Single Substitute)',
+        sutraSamhita: 'वृद्धिरेचि',
+        sutraRef: 'अष्टाध्यायी 6.1.88',
+        adhikara: 'अधिकारः — एकः पूर्वपरयोः (6.1.84): Single substitute for BOTH preceding & following vowels',
+        sutraWords: [
+          { word: '(आत्)', vibhakti: 'पञ्चमी (5th)', role: 'पूर्वनिमित्तम् (Anuvṛtti)', type: 'purva', meaning: 'अ / आ — carried down from आद्गुणः (6.1.87).' },
+          { word: 'एचि', vibhakti: 'सप्तमी (7th)', role: 'परनिमित्तम् (Para-nimitta)', type: 'para', meaning: 'ए, ऐ, ओ, औ — following diphthong.' },
+          { word: 'वृद्धिः', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Ādeśa)', type: 'adesha', meaning: 'ऐ, औ — single Vṛddhi substitute for both.' }
+        ],
+        meaningSkt: '<span class="t-purva">अवर्णात् (अ/आ)</span> <span class="t-para">एचि (ए, ऐ, ओ, औ) परे</span> <span class="t-sthani">पूर्वपरयोः स्थाने</span> एकः <span class="t-adesha">वृद्धिः (ऐ, औ)</span> आदेशः भवति।',
+        meaningEng: 'When <span class="t-purva">a/ā</span> is followed by <span class="t-para">e/ai or o/au (ec)</span>, <span class="t-sthani">both vowels together</span> are replaced by a single <span class="t-adesha">Vṛddhi vowel (ai or au)</span>.',
+        chartColumns: ['पूर्वनिमित्तम् (पञ्चमी)', '+ परनिमित्तम् (सप्तमी)', '→ एकादेशः (प्रथमा)', 'उदाहरणम्'],
+        chartRows: [
+          ['<span class="v-purva">अ / आ</span>', '<span class="v-para">ए / ऐ</span>', '<span class="v-adesha">ऐ</span>', 'सदा + एव = <strong>सदैव</strong>'],
+          ['<span class="v-purva">अ / आ</span>', '<span class="v-para">ओ / औ</span>', '<span class="v-adesha">औ</span>', 'जल + ओघः = <strong>जलौघः</strong>']
+        ],
+        examples: [
+          {
+            label: 'कृष्ण + एकत्वम् = कृष्णैकत्वम्',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'कृष्ण् + <span class="v-purva">अ</span> + <span class="v-para">ए</span> + कत्वम्', note: 'Preceding अ meets following ए.' },
+              { title: '2. एकादेशः (वृद्धिरेचि 6.1.88)', expr: '(<span class="v-purva">अ</span> + <span class="v-para">ए</span>) → <span class="v-adesha">ऐ</span>', note: 'Both merge into single Vṛddhi vowel ऐ.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'कृष्ण् + <span class="v-adesha">ऐ</span> + कत्वम् = <strong>कृष्णैकत्वम्</strong>', note: 'Classic Siddhānta Kaumudī example.' }
+            ]
+          },
+          {
+            label: 'गङ्गा + ओघः = गङ्गौघः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'गङ्ग् + <span class="v-purva">आ</span> + <span class="v-para">ओ</span> + घः', note: 'Preceding आ meets following ओ.' },
+              { title: '2. एकादेशः (वृद्धिरेचि 6.1.88)', expr: '(<span class="v-purva">आ</span> + <span class="v-para">ओ</span>) → <span class="v-adesha">औ</span>', note: 'Both merge into single Vṛddhi vowel औ.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'गङ्ग् + <span class="v-adesha">औ</span> + घः = <strong>गङ्गौघः</strong>', note: 'Final form.' }
+            ]
+          },
+          {
+            label: 'महा + औषधम् = महौषधम्',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'मह् + <span class="v-purva">आ</span> + <span class="v-para">औ</span> + षधम्', note: 'Preceding आ meets following औ.' },
+              { title: '2. एकादेशः', expr: '(<span class="v-purva">आ</span> + <span class="v-para">औ</span>) → <span class="v-adesha">औ</span>', note: 'Both merge into single Vṛddhi vowel औ.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'मह् + <span class="v-adesha">औ</span> + षधम् = <strong>महौषधम्</strong>', note: 'Final form.' }
+            ]
+          }
+        ],
+        story: [
+          { before: 'अहं ', target: 'सदैव', after: ' सत्यं वदामि।', answer: 'सदा + एव', options: ['सदा + एव', 'सद + ऐव', 'सदा + ऐव'], explain: 'आ + ए → ऐ (वृद्धिः)' },
+          { before: 'मम मित्रम् अपि ', target: 'तथैव', after: ' आचरति।', answer: 'तथा + एव', options: ['तथ + एव', 'तथा + एव', 'तथा + ऐव'], explain: 'आ + ए → ऐ (वृद्धिः)' },
+          { before: 'अस्मिन् नगरे ', target: 'एकैकः', after: ' जनः सुखी अस्ति।', answer: 'एक + एकः', options: ['एक + एकः', 'एक + ऐकः', 'एका + एकः'], explain: 'अ + ए → ऐ (वृद्धिः)' },
+          { before: 'वैद्यः रोगिणे ', target: 'महौषधं', after: ' ददाति।', answer: 'महा + औषधम्', options: ['महा + औषधम्', 'मह + ओषधम्', 'महो + औषधम्'], explain: 'आ + औ → औ (वृद्धिः)' },
+          { before: 'वर्षाकाले नद्यां ', target: 'जलौघः', after: ' प्रवहति।', answer: 'जल + ओघः', options: ['जल + ओघः', 'जला + औघः', 'जलो + घः'], explain: 'अ + ओ → औ (वृद्धिः)' }
+        ],
+        blanks: [
+          { prompt: 'अद्य + <span class="t-para">ए</span>व', answer: 'अद्यैव', chips: ['अद्यैव', 'अद्येव', 'अद्याव'] },
+          { prompt: 'देव + <span class="t-para">ऐ</span>श्वर्यम्', answer: 'देवैश्वर्यम्', chips: ['देवैश्वर्यम्', 'देवेश्वर्यम्', 'देवाश्वर्यम्'] },
+          { prompt: 'वन + <span class="t-para">औ</span>षधिः', answer: 'वनौषधिः', chips: ['वनौषधिः', 'वनोषधिः', 'वनाषधिः'] },
+          { prompt: 'मम + <span class="t-para">ए</span>व', answer: 'ममैव', chips: ['ममैव', 'ममेव', 'ममाव'] },
+          { prompt: 'तव + <span class="t-para">औ</span>दार्यम्', answer: 'तवौदार्यम्', chips: ['तवौदार्यम्', 'तवोदार्यम्', 'तवादार्यम्'] }
+        ]
+      },
+
+      // 5. सवर्णदीर्घ सन्धिः
+      {
+        id: 'savarnadirgha',
+        num: 5,
+        category: 'अच्-सन्धिः (Vowel Sandhi)',
+        title: 'सवर्णदीर्घ सन्धिः',
+        engTitle: 'Savarṇadīrgha Sandhi (Homogeneous Lengthening)',
+        sutraSamhita: 'अकः सवर्णे दीर्घः',
+        sutraRef: 'अष्टाध्यायी 6.1.101',
+        adhikara: 'अधिकारः — एकः पूर्वपरयोः (6.1.84): Single substitute for BOTH preceding & following vowels',
+        sutraWords: [
+          { word: 'अकः', vibhakti: 'पञ्चमी (5th)', role: 'पूर्वनिमित्तम् (Pūrva-nimitta)', type: 'purva', meaning: 'अ, इ, उ, ऋ, ऌ (short or long).' },
+          { word: 'सवर्णे', vibhakti: 'सप्तमी (7th)', role: 'परनिमित्तम् (Para-nimitta)', type: 'para', meaning: 'Homogeneous (same-type) following vowel.' },
+          { word: 'दीर्घः', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Ādeśa)', type: 'adesha', meaning: 'आ, ई, ऊ, ॠ — single long substitute for both.' }
+        ],
+        meaningSkt: '<span class="t-purva">अकः (अ, इ, उ, ऋ)</span> <span class="t-para">सवर्णे अचि परे</span> <span class="t-sthani">पूर्वपरयोः स्थाने</span> एकः <span class="t-adesha">दीर्घः (आ, ई, ऊ, ॠ)</span> आदेशः भवति।',
+        meaningEng: 'When a simple vowel <span class="t-purva">a/i/u/ṛ (ak)</span> is followed by a <span class="t-para">homogeneous vowel (savarṇa)</span>, <span class="t-sthani">both together</span> become a single <span class="t-adesha">long vowel (ā, ī, ū, ṝ)</span>.',
+        chartColumns: ['पूर्वनिमित्तम् (पञ्चमी)', '+ परनिमित्तम् (सप्तमी)', '→ एकादेशः (प्रथमा)', 'उदाहरणम्'],
+        chartRows: [
+          ['<span class="v-purva">अ / आ</span>', '<span class="v-para">अ / आ</span>', '<span class="v-adesha">आ</span>', 'विद्या + आलयः = <strong>विद्यालयः</strong>'],
+          ['<span class="v-purva">इ / ई</span>', '<span class="v-para">इ / ई</span>', '<span class="v-adesha">ई</span>', 'कवि + इन्द्रः = <strong>कवीन्द्रः</strong>'],
+          ['<span class="v-purva">उ / ऊ</span>', '<span class="v-para">उ / ऊ</span>', '<span class="v-adesha">ऊ</span>', 'भानु + उदयः = <strong>भानूदयः</strong>'],
+          ['<span class="v-purva">ऋ / ॠ</span>', '<span class="v-para">ऋ / ॠ</span>', '<span class="v-adesha">ॠ</span>', 'पितृ + ऋणम् = <strong>पितॄणम्</strong>']
+        ],
+        examples: [
+          {
+            label: 'दैत्य + अरिः = दैत्यारिः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'दैत्य् + <span class="v-purva">अ</span> + <span class="v-para">अ</span> + रिः', note: 'Short अ meets homogeneous short अ.' },
+              { title: '2. एकादेशः (अकः सवर्णे दीर्घः 6.1.101)', expr: '(<span class="v-purva">अ</span> + <span class="v-para">अ</span>) → <span class="v-adesha">आ</span>', note: 'Both merge into single long आ.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'दैत्य् + <span class="v-adesha">आ</span> + रिः = <strong>दैत्यारिः</strong>', note: 'Final form.' }
+            ]
+          },
+          {
+            label: 'श्री + ईशः = श्रीशः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'श्र् + <span class="v-purva">ई</span> + <span class="v-para">ई</span> + शः', note: 'Long ई meets homogeneous long ई.' },
+              { title: '2. एकादेशः', expr: '(<span class="v-purva">ई</span> + <span class="v-para">ई</span>) → <span class="v-adesha">ई</span>', note: 'Both merge into single long ई.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'श्र् + <span class="v-adesha">ई</span> + शः = <strong>श्रीशः</strong>', note: 'Final form.' }
+            ]
+          },
+          {
+            label: 'विष्णु + उदयः = विष्णूदयः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'विष्ण् + <span class="v-purva">उ</span> + <span class="v-para">उ</span> + दयः', note: 'Short उ meets homogeneous short उ.' },
+              { title: '2. एकादेशः', expr: '(<span class="v-purva">उ</span> + <span class="v-para">उ</span>) → <span class="v-adesha">ऊ</span>', note: 'Both merge into single long ऊ.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'विष्ण् + <span class="v-adesha">ऊ</span> + दयः = <strong>विष्णूदयः</strong>', note: 'Final form.' }
+            ]
+          }
+        ],
+        story: [
+          { before: 'छात्राः प्रतिदिनं ', target: 'विद्यालयं', after: ' गच्छन्ति।', answer: 'विद्या + आलयम्', options: ['विद्या + आलयम्', 'विद्य + लयम्', 'विद्या + अलम्'], explain: 'आ + आ → आ (दीर्घः)' },
+          { before: 'ते तत्र ', target: 'पुस्तकालये', after: ' ग्रन्थान् पठन्ति।', answer: 'पुस्तक + आलये', options: ['पुस्तक + आलये', 'पुस्तका + लये', 'पुस्तक + अलये'], explain: 'अ + आ → आ (दीर्घः)' },
+          { before: 'कालिदासः महान् ', target: 'कवीन्द्रः', after: ' आसीत्।', answer: 'कवि + इन्द्रः', options: ['कवि + इन्द्रः', 'कवी + न्द्रः', 'कव + इन्द्रः'], explain: 'इ + इ → ई (दीर्घः)' },
+          { before: 'प्रातःकाले ', target: 'भानूदयः', after: ' अन्धकारं नाशयति।', answer: 'भानु + उदयः', options: ['भानु + उदयः', 'भानू + दयः', 'भान + उदयः'], explain: 'उ + उ → ऊ (दीर्घः)' },
+          { before: 'शिष्यः ', target: 'गुरूपदेशं', after: ' श्रद्धया शृणोति।', answer: 'गुरु + उपदेशम्', options: ['गुरु + उपदेशम्', 'गुरो + उपदेशम्', 'गुर + उपदेशम्'], explain: 'उ + उ → ऊ (दीर्घः)' }
+        ],
+        blanks: [
+          { prompt: 'हिम + <span class="t-para">आ</span>लयः', answer: 'हिमालयः', chips: ['हिमालयः', 'हिमलयः', 'हिमोलयः'] },
+          { prompt: 'मुनि + <span class="t-para">ई</span>शः', answer: 'मुनीशः', chips: ['मुनीशः', 'मुनेशः', 'मुनिशः'] },
+          { prompt: 'वधू + <span class="t-para">उ</span>त्सवः', answer: 'वधूत्सवः', chips: ['वधूत्सवः', 'वधोत्सवः', 'वधुत्सवः'] },
+          { prompt: 'मातृ + <span class="t-para">ऋ</span>णम्', answer: 'मातॄणम्', chips: ['मातॄणम्', 'मात्रणम्', 'मातृणम्'] },
+          { prompt: 'देव + <span class="t-para">आ</span>लयः', answer: 'देवालयः', chips: ['देवालयः', 'देवलयः', 'देवोलयः'] }
+        ]
+      },
+
+      // 6. पूर्वरूप सन्धिः
+      {
+        id: 'purvarupa',
+        num: 6,
+        category: 'अच्-सन्धिः (Vowel Sandhi)',
+        title: 'पूर्वरूप सन्धिः',
+        engTitle: 'Pūrvarūpa Sandhi (Avagraha Elision)',
+        sutraSamhita: 'एङः पदान्तादति',
+        sutraRef: 'अष्टाध्यायी 6.1.109',
+        adhikara: 'अधिकारः — एकः पूर्वपरयोः (6.1.84): Single substitute taking the form of the PRECEDING vowel',
+        sutraWords: [
+          { word: 'एङः पदान्तात्', vibhakti: 'पञ्चमी (5th)', role: 'पूर्वनिमित्तम् (Pūrva-nimitta)', type: 'purva', meaning: 'ए or ओ at the end of a finished word (padānta).' },
+          { word: 'अति', vibhakti: 'सप्तमी (7th)', role: 'परनिमित्तम् (Para-nimitta)', type: 'para', meaning: 'Short अ only (ह्रस्व अकार).' },
+          { word: '(पूर्वः)', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Anuvṛtti)', type: 'adesha', meaning: 'The preceding vowel (ए or ओ) alone remains; अ is marked by अवग्रह (ऽ).' }
+        ],
+        meaningSkt: '<span class="t-purva">पदान्तात् एङः (ए, ओ वर्णाभ्याम्)</span> <span class="t-para">अति (ह्रस्वे अकारे) परे</span> <span class="t-sthani">पूर्वपरयोः स्थाने</span> <span class="t-adesha">पूर्वरूपम् (ए, ओ)</span> एकादेशः भवति। (लेखने ऽ इति अवग्रहचिह्नं दीयते)।',
+        meaningEng: 'When <span class="t-purva">word-final e or o</span> is followed by <span class="t-para">short a</span>, <span class="t-sthani">both merge</span> into the <span class="t-adesha">preceding vowel (e or o)</span>. The elided a is written as an avagraha (ऽ).',
+        chartColumns: ['पूर्वनिमित्तम् (पञ्चमी)', '+ परनिमित्तम् (सप्तमी)', '→ एकादेशः (प्रथमा)', 'उदाहरणम्'],
+        chartRows: [
+          ['<span class="v-purva">पदान्त ए</span>', '<span class="v-para">ह्रस्व अ</span>', '<span class="v-adesha">ए (ऽ)</span>', 'हरे + अव = <strong>हरेऽव</strong>'],
+          ['<span class="v-purva">पदान्त ओ</span>', '<span class="v-para">ह्रस्व अ</span>', '<span class="v-adesha">ओ (ऽ)</span>', 'विष्णो + अव = <strong>विष्णोऽव</strong>']
+        ],
+        examples: [
+          {
+            label: 'हरे + अव = हरेऽव',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'हर् + <span class="v-purva">ए</span> (पदान्त) + <span class="v-para">अ</span> + व', note: 'Word-final ए is followed by short अ.' },
+              { title: '2. एकादेशः (एङः पदान्तादति 6.1.109)', expr: '(<span class="v-purva">ए</span> + <span class="v-para">अ</span>) → <span class="v-adesha">ए</span> (अवग्रहः ऽ)', note: 'Pūrvarūpa blocks Ayādi; preceding ए absorbs अ.' },
+              { title: '3. वर्णसंयोजनम्', expr: '<strong>हरेऽव</strong>', note: 'Final form (O Hari, protect!).' }
+            ]
+          },
+          {
+            label: 'विष्णो + अव = विष्णोऽव',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'विष्ण् + <span class="v-purva">ओ</span> (पदान्त) + <span class="v-para">अ</span> + व', note: 'Word-final ओ is followed by short अ.' },
+              { title: '2. एकादेशः', expr: '(<span class="v-purva">ओ</span> + <span class="v-para">अ</span>) → <span class="v-adesha">ओ</span> (अवग्रहः ऽ)', note: 'Preceding ओ absorbs short अ.' },
+              { title: '3. वर्णसंयोजनम्', expr: '<strong>विष्णोऽव</strong>', note: 'Final form.' }
+            ]
+          },
+          {
+            label: 'वने + अस्मिन् = वनेऽस्मिन्',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'वन् + <span class="v-purva">ए</span> + <span class="v-para">अ</span> + स्मिन्', note: 'Locative singular वने ends in ए, followed by अस्मिन्.' },
+              { title: '2. एकादेशः', expr: '(<span class="v-purva">ए</span> + <span class="v-para">अ</span>) → <span class="v-adesha">ए</span> (ऽ)', note: 'Pūrvarūpa applies.' },
+              { title: '3. वर्णसंयोजनम्', expr: '<strong>वनेऽस्मिन्</strong>', note: 'Final form.' }
+            ]
+          }
+        ],
+        story: [
+          { before: '', target: 'वनेऽस्मिन्', after: ' अनेकानि पुष्पाणि विकसन्ति।', answer: 'वने + अस्मिन्', options: ['वने + अस्मिन्', 'वन + अस्मिन्', 'वने + स्मिन्'], explain: 'पदान्त ए + अ → पूर्वरूपम् (एऽ)' },
+          { before: 'हे ', target: 'हरेऽव', after: ' मां सदा इति भक्तः प्रार्थयते।', answer: 'हरे + अव', options: ['हरे + अव', 'हरि + अव', 'हरे + व'], explain: 'पदान्त ए + अ → एऽ' },
+          { before: '', target: 'गृहेऽत्र', after: ' शान्तिः विराजते।', answer: 'गृहे + अत्र', options: ['गृह + अत्र', 'गृहे + अत्र', 'गृहे + त्र'], explain: 'पदान्त ए + अ → एऽ' },
+          { before: '', target: 'ग्रामेऽपि', after: ' जनाः संस्कृतं वदन्ति।', answer: 'ग्रामे + अपि', options: ['ग्रामे + अपि', 'ग्राम + अपि', 'ग्रामे + पि'], explain: 'पदान्त ए + अ → एऽ' },
+          { before: '', target: 'प्रभोऽनुगृहाण', after: ' अस्मान् सर्वेषां कल्याणाय।', answer: 'प्रभो + अनुगृहाण', options: ['प्रभो + अनुगृहाण', 'प्रभु + अनुगृहाण', 'प्रभो + नुगृहाण'], explain: 'पदान्त ओ + अ → ओऽ' }
+        ],
+        blanks: [
+          { prompt: 'ते + <span class="t-para">अ</span>पि', answer: 'तेऽपि', chips: ['तेऽपि', 'तयपि', 'तापि'] },
+          { prompt: 'लोके + <span class="t-para">अ</span>स्मिन्', answer: 'लोकेऽस्मिन्', chips: ['लोकेऽस्मिन्', 'लोकास्मिन्', 'लोकयस्मिन्'] },
+          { prompt: 'गुरो + <span class="t-para">अ</span>व', answer: 'गुरोऽव', chips: ['गुरोऽव', 'गुरव', 'गुराव'] },
+          { prompt: 'सरोवरे + <span class="t-para">अ</span>त्र', answer: 'सरोवरेऽत्र', chips: ['सरोवरेऽत्र', 'सरोवरत्र', 'सरोवरयत्र'] },
+          { prompt: 'को + <span class="t-para">अ</span>यम्', answer: 'कोऽयम्', chips: ['कोऽयम्', 'कयम्', 'कावम्'] }
+        ]
+      },
+
+      // 7. पररूप सन्धिः
+      {
+        id: 'pararupa',
+        num: 7,
+        category: 'अच्-सन्धिः (Vowel Sandhi)',
+        title: 'पररूप सन्धिः',
+        engTitle: 'Pararūpa Sandhi (Upasarga + Verb Root)',
+        sutraSamhita: 'एङि पररूपम्',
+        sutraRef: 'अष्टाध्यायी 6.1.94',
+        adhikara: 'अधिकारः — एकः पूर्वपरयोः (6.1.84): Single substitute taking the form of the FOLLOWING vowel',
+        sutraWords: [
+          { word: '(आत् उपसर्गात्)', vibhakti: 'पञ्चमी (5th)', role: 'पूर्वनिमित्तम् (Anuvṛtti)', type: 'purva', meaning: 'An upasarga (prefix) ending in अ (like प्र, उप, अव).' },
+          { word: 'एङि (धातौ)', vibhakti: 'सप्तमी (7th)', role: 'परनिमित्तम् (Para-nimitta)', type: 'para', meaning: 'A verb root beginning with ए or ओ.' },
+          { word: 'पररूपम्', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Ādeśa)', type: 'adesha', meaning: 'The following vowel (ए or ओ) alone remains (blocks Vṛddhi!).' }
+        ],
+        meaningSkt: '<span class="t-purva">अवर्णान्तात् उपसर्गात्</span> <span class="t-para">एङादौ (ए, ओ) धातौ परे</span> <span class="t-sthani">पूर्वपरयोः स्थाने</span> <span class="t-adesha">पररूपम् (ए, ओ)</span> एकादेशः भवति।',
+        meaningEng: 'When an <span class="t-purva">a-ending prefix (upasarga)</span> is followed by a <span class="t-para">verb root starting with e or o</span>, <span class="t-sthani">both merge</span> into the <span class="t-adesha">following vowel (e or o)</span>, blocking Vṛddhi.',
+        chartColumns: ['पूर्वनिमित्तम् (पञ्चमी)', '+ परनिमित्तम् (सप्तमी)', '→ एकादेशः (प्रथमा)', 'उदाहरणम्'],
+        chartRows: [
+          ['<span class="v-purva">उपसर्ग-अ</span>', '<span class="v-para">धातु-ए</span>', '<span class="v-adesha">ए (पररूपम्)</span>', 'प्र + एजते = <strong>प्रेजते</strong>'],
+          ['<span class="v-purva">उपसर्ग-अ</span>', '<span class="v-para">धातु-ओ</span>', '<span class="v-adesha">ओ (पररूपम्)</span>', 'उप + ओषति = <strong>उपोषति</strong>']
+        ],
+        examples: [
+          {
+            label: 'प्र + एजते = प्रेजते',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'प्र् + <span class="v-purva">अ</span> (उपसर्गः) + <span class="v-para">ए</span> + जते (धातुः)', note: 'Upasarga प्र ends in अ; verb एजते starts with ए.' },
+              { title: '2. एकादेशः (एङि पररूपम् 6.1.94)', expr: '(<span class="v-purva">अ</span> + <span class="v-para">ए</span>) → <span class="v-adesha">ए</span>', note: 'Pararūpa blocks Vṛddhi (not प्रैजते); following ए remains.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'प्र् + <span class="v-adesha">ए</span> + जते = <strong>प्रेजते</strong>', note: 'Final form (trembles).' }
+            ]
+          },
+          {
+            label: 'उप + ओषति = उपोषति',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'उप् + <span class="v-purva">अ</span> (उपसर्गः) + <span class="v-para">ओ</span> + षति (धातुः)', note: 'Upasarga उप ends in अ; verb ओषति starts with ओ.' },
+              { title: '2. एकादेशः', expr: '(<span class="v-purva">अ</span> + <span class="v-para">ओ</span>) → <span class="v-adesha">ओ</span>', note: 'Following ओ remains (not उपौषति).' },
+              { title: '3. वर्णसंयोजनम्', expr: 'उप् + <span class="v-adesha">ओ</span> + षति = <strong>उपोषति</strong>', note: 'Final form (burns/fasts).' }
+            ]
+          },
+          {
+            label: 'अव + एहि = अवेहि',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'अव् + <span class="v-purva">अ</span> + <span class="v-para">ए</span> + हि', note: 'Upasarga अव + imperative एहि (from इण्).' },
+              { title: '2. एकादेशः', expr: '(<span class="v-purva">अ</span> + <span class="v-para">ए</span>) → <span class="v-adesha">ए</span>', note: 'Pararūpa applies.' },
+              { title: '3. वर्णसंयोजनम्', expr: '<strong>अवेहि</strong>', note: 'Final form (know / understand!).' }
+            ]
+          }
+        ],
+        story: [
+          { before: 'वायुना वृक्षस्य पर्णं ', target: 'प्रेजते', after: '।', answer: 'प्र + एजते', options: ['प्र + एजते', 'प्रे + जते', 'प्रा + एजते'], explain: 'उपसर्ग अ + धातु ए → पररूपम् (ए)' },
+          { before: 'भक्तः एकादश्याम् ', target: 'उपोषति', after: '।', answer: 'उप + ओषति', options: ['उप + ओषति', 'उपो + षति', 'उपा + ओषति'], explain: 'उपसर्ग अ + धातु ओ → पररूपम् (ओ)' },
+          { before: 'हे शिष्य! एतत् तत्त्वम् ', target: 'अवेहि', after: '।', answer: 'अव + एहि', options: ['अव + एहि', 'अवे + हि', 'अवा + एहि'], explain: 'उपसर्ग अ + धातु ए → ए' },
+          { before: 'सः मित्रम् आश्रमे ', target: 'उपैति', after: ' (Wait — here वृद्धि applies, whereas in प्र + एषयति = ', answer: 'प्र + एषयति', options: ['प्र + एषयति', 'प्रे + षयति', 'प्रा + एषयति'], explain: 'प्र + एषयति = प्रेषयति (पररूपम्)', customText: 'सः मित्राय पत्रं <span class="target-word">प्रेषयति</span>।' },
+          { before: 'शत्रुं दृष्ट्वा सैनिकः ', target: 'उपोहति', after: '।', answer: 'उप + ओहति', options: ['उप + ओहति', 'उपो + हति', 'उपा + ओहति'], explain: 'उप + ओहति → उपोहति (पररूपम्)' }
+        ],
+        blanks: [
+          { prompt: 'प्र + <span class="t-para">ए</span>जते', answer: 'प्रेजते', chips: ['प्रेजते', 'प्रैजते', 'प्राजते'] },
+          { prompt: 'उप + <span class="t-para">ओ</span>षति', answer: 'उपोषति', chips: ['उपोषति', 'उपौषति', 'उपाषति'] },
+          { prompt: 'अव + <span class="t-para">ए</span>हि', answer: 'अवेहि', chips: ['अवेहि', 'अवैहि', 'अवाहि'] },
+          { prompt: 'प्र + <span class="t-para">ए</span>षयति', answer: 'प्रेषयति', chips: ['प्रेषयति', 'प्रैषयति', 'प्राषयति'] },
+          { prompt: 'उप + <span class="t-para">ए</span>लति', answer: 'उपेलति', chips: ['उपेलति', 'उपैलति', 'उपालति'] }
+        ]
+      },
+
+      // 8. प्रकृतिभावः (प्रगृह्य-सन्धिः)
+      {
+        id: 'prakritibhava',
+        num: 8,
+        category: 'अच्-सन्धिः (Vowel Sandhi)',
+        title: 'प्रकृतिभावः (प्रगृह्य-सन्धिः)',
+        engTitle: 'Prakṛtibhāva (Absence of Sandhi)',
+        sutraSamhita: 'प्लुतप्रगृह्या अचि नित्यम्',
+        sutraRef: 'अष्टाध्यायी 6.1.125 (1.1.11, 1.1.12)',
+        adhikara: 'प्रगृह्य-संज्ञा: ईदूदेद्द्विवचनं प्रगृह्यम् (1.1.11) & अदसो मात् (1.1.12)',
+        sutraWords: [
+          { word: 'प्लुतप्रगृह्याः', vibhakti: 'प्रथमा (1st)', role: 'आदेशः / विषयः', type: 'adesha', meaning: 'Pluta vowels & Pragṛhya (dual ई/ऊ/ए, अमी/अमू) stay unchanged (प्रकृतिभावः).' },
+          { word: 'अचि', vibhakti: 'सप्तमी (7th)', role: 'परनिमित्तम् (Para-nimitta)', type: 'para', meaning: 'When followed by any vowel (अच्).' },
+          { word: 'नित्यम्', vibhakti: 'अव्ययम्', role: 'नियमः (Obligatory)', type: 'neutral', meaning: 'Always remains in its natural uncombined state.' }
+        ],
+        meaningSkt: '<span class="t-sthani">द्विवचनान्ताः ईकार-ऊकार-एकाराः (ईदूदेद्द्विवचनं प्रगृह्यम्)</span> तथा <span class="t-sthani">अदस्-शब्दस्य मकारात् परौ ई-ऊ (अमी, अमू)</span> प्रगृह्यसंज्ञकाः भवन्ति। <span class="t-para">अचि परे</span> तेषां <span class="t-adesha">प्रकृतिभावः (सन्धि-अभावः)</span> भवति।',
+        meaningEng: 'Dual nouns/verbs ending in <span class="t-sthani">ī, ū, or e</span> (1.1.11) and forms <span class="t-sthani">amī / amū</span> (1.1.12) are called Pragṛhya. Followed by <span class="t-para">any vowel</span>, they remain <span class="t-adesha">completely unchanged (no Sandhi)</span>.',
+        chartColumns: ['प्रगृह्य-स्थानी', '+ परनिमित्तम् (सप्तमी)', '→ प्रकृतिभावः (No Change)', 'उदाहरणम्'],
+        chartRows: [
+          ['<span class="v-sthani">द्विवचन ई</span>', '<span class="v-para">अच् (स्वरः)</span>', '<span class="v-adesha">यथावत्</span>', 'हरी + एतौ = <strong>हरी एतौ</strong>'],
+          ['<span class="v-sthani">द्विवचन ऊ</span>', '<span class="v-para">अच् (स्वरः)</span>', '<span class="v-adesha">यथावत्</span>', 'विष्णू + इमौ = <strong>विष्णू इमौ</strong>'],
+          ['<span class="v-sthani">द्विवचन ए</span>', '<span class="v-para">अच् (स्वरः)</span>', '<span class="v-adesha">यथावत्</span>', 'गङ्गे + अमू = <strong>गङ्गे अमू</strong>'],
+          ['<span class="v-sthani">अमी / अमू</span>', '<span class="v-para">अच् (स्वरः)</span>', '<span class="v-adesha">यथावत्</span>', 'अमी + ईशाः = <strong>अमी ईशाः</strong>']
+        ],
+        examples: [
+          {
+            label: 'हरी + एतौ = हरी एतौ',
+            steps: [
+              { title: '1. प्रगृह्यसंज्ञा (ईदूदेद्द्विवचनं प्रगृह्यम् 1.1.11)', expr: 'हर<span class="v-sthani">ई</span> (द्विवचनम्) + <span class="v-para">ए</span>तौ', note: 'हरी is dual ending in ई → gets Pragṛhya name.' },
+              { title: '2. सूत्र-प्रवृत्तिः (प्लुतप्रगृह्या अचि नित्यम् 6.1.125)', expr: '<span class="v-adesha">प्रकृतिभावः</span> (यण् निषिद्धः)', note: 'Yaṇ Sandhi is blocked; both words stay separate.' },
+              { title: '3. निष्पन्नरूपम्', expr: '<strong>हरी एतौ</strong>', note: 'These two Haris.' }
+            ]
+          },
+          {
+            label: 'विष्णू + इमौ = विष्णू इमौ',
+            steps: [
+              { title: '1. प्रगृह्यसंज्ञा (1.1.11)', expr: 'विष्ण<span class="v-sthani">ऊ</span> (द्विवचनम्) + <span class="v-para">इ</span>मौ', note: 'विष्णू is dual ending in ऊ → Pragṛhya.' },
+              { title: '2. प्रकृतिभावः (6.1.125)', expr: '<span class="v-adesha">सन्धि-अभावः</span>', note: 'No Yaṇ Sandhi.' },
+              { title: '3. निष्पन्नरूपम्', expr: '<strong>विष्णू इमौ</strong>', note: 'These two Viṣṇus.' }
+            ]
+          },
+          {
+            label: 'अमी + ईशाः = अमी ईशाः',
+            steps: [
+              { title: '1. प्रगृह्यसंज्ञा (अदसो मात् 1.1.12)', expr: 'अम<span class="v-sthani">ई</span> + <span class="v-para">ई</span>शाः', note: 'ई after म् of अदस् (अमी) is Pragṛhya.' },
+              { title: '2. प्रकृतिभावः (6.1.125)', expr: '<span class="v-adesha">सन्धि-अभावः</span>', note: 'Savarṇadīrgha is blocked.' },
+              { title: '3. निष्पन्नरूपम्', expr: '<strong>अमी ईशाः</strong>', note: 'Those lords.' }
+            ]
+          }
+        ],
+        story: [
+          { before: 'तत्र ', target: 'हरी एतौ', after: ' क्रीडतः।', answer: 'हरी + एतौ', options: ['हरी + एतौ', 'हरि + एतौ', 'हरे + एतौ'], explain: 'द्विवचन ई → प्रगृह्यम् → प्रकृतिभावः' },
+          { before: '', target: 'विष्णू इमौ', after: ' भक्तान् रक्षतः।', answer: 'विष्णू + इमौ', options: ['विष्णू + इमौ', 'विष्णु + इमौ', 'विष्णो + इमौ'], explain: 'द्विवचन ऊ → प्रगृह्यम् → प्रकृतिभावः' },
+          { before: '', target: 'गङ्गे अमू', after: ' पवित्रे स्तः।', answer: 'गङ्गे + अमू', options: ['गङ्गे + अमू', 'गङ्गा + अमू', 'गङ्ग + अमू'], explain: 'द्विवचन ए → प्रगृह्यम् → प्रकृतिभावः' },
+          { before: '', target: 'अमी ईशाः', after: ' लोकं पालयन्ति।', answer: 'अमी + ईशाः', options: ['अमी + ईशाः', 'अमि + ईशाः', 'अमू + ईशाः'], explain: 'अदसो मात् (अमी) → प्रकृतिभावः' },
+          { before: 'वृक्षे ', target: 'फले अत्र', after: ' मधुरे स्तः।', answer: 'फले + अत्र', options: ['फले + अत्र', 'फल + अत्र', 'फला + अत्र'], explain: 'द्विवचन ए → प्रगृह्यम् (पूर्वरूप निषेधः)' }
+        ],
+        blanks: [
+          { prompt: 'कव<span class="t-sthani">ी</span> (द्विवचन) + <span class="t-para">इ</span>मौ', answer: 'कवी इमौ', chips: ['कवी इमौ', 'कवीमौ', 'कव्यिमौ'] },
+          { prompt: 'गुर<span class="t-sthani">ू</span> (द्विवचन) + <span class="t-para">ए</span>तौ', answer: 'गुरू एतौ', chips: ['गुरू एतौ', 'गुर्वेतौ', 'गुरोतौ'] },
+          { prompt: 'लत<span class="t-sthani">े</span> (द्विवचन) + <span class="t-para">अ</span>त्र', answer: 'लते अत्र', chips: ['लते अत्र', 'लतेऽत्र', 'लतयत्र'] },
+          { prompt: 'अम<span class="t-sthani">ू</span> + <span class="t-para">आ</span>साते', answer: 'अमू आसाते', chips: ['अमू आसाते', 'अम्वासाते', 'अमोसाते'] },
+          { prompt: 'पचत<span class="t-sthani">े</span> (द्विवचन) + <span class="t-para">अ</span>त्र', answer: 'पचते अत्र', chips: ['पचते अत्र', 'पचतेऽत्र', 'पचतयत्र'] }
+        ]
+      },
+
+      // =================================================================
+      // CATEGORY B: हल्-सन्धिः (CONSONANT SANDHI) — 3 MODULES
+      // =================================================================
+      {
+        id: 'schutva',
+        num: 9,
+        category: 'हल्-सन्धिः (Consonant Sandhi)',
+        title: 'श्चुत्व सन्धिः',
+        engTitle: 'Ścutva Sandhi (Palatal Assimilation)',
+        sutraSamhita: 'स्तोः श्चुना श्चुः',
+        sutraRef: 'अष्टाध्यायी 8.4.40',
+        adhikara: null,
+        sutraWords: [
+          { word: 'स्तोः', vibhakti: 'षष्ठी (6th)', role: 'स्थानी (Sthānī)', type: 'sthani', meaning: 'स् and तवर्ग (त्, थ्, द्, ध्, न्).' },
+          { word: 'श्चुना', vibhakti: 'तृतीया (योगे)', role: 'निमित्तम् (Contact)', type: 'para', meaning: 'In contact with श् or चवर्ग (च्, छ्, ज्, झ्, ञ्) — before or after!' },
+          { word: 'श्चुः', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Ādeśa)', type: 'adesha', meaning: 'श् and चवर्ग (च्, छ्, ज्, झ्, ञ्) respectively.' }
+        ],
+        meaningSkt: '<span class="t-sthani">सकार-तवर्गयोः (स्, त्, थ्, द्, ध्, न्)</span> <span class="t-para">शकार-चवर्गाभ्यां (श्, च्, छ्, ज्, झ्, ञ्) योगे</span> क्रमेण <span class="t-adesha">शकार-चवर्गौ (श्, च्, छ्, ज्, झ्, ञ्)</span> आदेशौ भवतः।',
+        meaningEng: 'When <span class="t-sthani">s or a dental (t, th, d, dh, n)</span> comes into contact with <span class="t-para">ś or a palatal (c, ch, j, jh, ñ)</span>, it is replaced by the corresponding <span class="t-adesha">ś or palatal (c, ch, j, jh, ñ)</span>.',
+        chartColumns: ['स्थानी (षष्ठी)', '+ निमित्तम् (योगे)', '→ आदेशः (प्रथमा)', 'उदाहरणम्'],
+        chartRows: [
+          ['<span class="v-sthani">स्</span>', '<span class="v-para">श् / चवर्गः</span>', '<span class="v-adesha">श्</span>', 'रामस् + शेते = <strong>रामश्शेते</strong>'],
+          ['<span class="v-sthani">त् / द्</span>', '<span class="v-para">च् / ज्</span>', '<span class="v-adesha">च् / ज्</span>', 'सत् + चित् = <strong>सच्चित्</strong>'],
+          ['<span class="v-sthani">न्</span>', '<span class="v-para">ज् / च्</span>', '<span class="v-adesha">ञ्</span>', 'शार्ङ्गिन् + जय = <strong>शार्ङ्गिञ्जय</strong>']
+        ],
+        examples: [
+          {
+            label: 'रामस् + शेते = रामश्शेते',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'राम + <span class="v-sthani">स्</span> + <span class="v-para">श्</span> + एते', note: 'Dental स् is in contact with palatal श्.' },
+              { title: '2. सूत्र-प्रवृत्तिः (स्तोः श्चुना श्चुः 8.4.40)', expr: '<span class="v-sthani">स्</span> → <span class="v-adesha">श्</span>', note: 'स् becomes श्.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'राम + <span class="v-adesha">श्</span> + <span class="v-para">श्</span> + एते = <strong>रामश्शेते</strong>', note: 'Final form.' }
+            ]
+          },
+          {
+            label: 'सत् + चित् = सच्चित्',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'स + <span class="v-sthani">त्</span> + <span class="v-para">च्</span> + इत्', note: 'Dental त् meets palatal च्.' },
+              { title: '2. सूत्र-प्रवृत्तिः', expr: '<span class="v-sthani">त्</span> → <span class="v-adesha">च्</span>', note: '1st dental → 1st palatal.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'स + <span class="v-adesha">च्</span> + <span class="v-para">च्</span> + इत् = <strong>सच्चित्</strong>', note: 'Final form.' }
+            ]
+          },
+          {
+            label: 'उत् + ज्वलः = उज्ज्वलः',
+            steps: [
+              { title: '1. जश्त्वम् (त् → द्)', expr: 'उ + <span class="v-sthani">द्</span> + <span class="v-para">ज्</span> + वलः', note: 'First त् becomes द् (or directly assimilated).' },
+              { title: '2. श्चुत्वम् (8.4.40)', expr: '<span class="v-sthani">द्</span> → <span class="v-adesha">ज्</span>', note: '3rd dental द् becomes 3rd palatal ज्.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'उ + <span class="v-adesha">ज्</span> + <span class="v-para">ज्</span> + वलः = <strong>उज्ज्वलः</strong>', note: 'Final form.' }
+            ]
+          }
+        ],
+        story: [
+          { before: 'परमात्मा ', target: 'सच्चित्', after: ' आनन्दस्वरूपः अस्ति।', answer: 'सत् + चित्', options: ['सत् + चित्', 'सच् + चित्', 'सद् + चित्'], explain: 'त् (स्थानी) + च् (निमित्तम्) → च् (आदेशः)' },
+          { before: 'सूर्यस्य प्रकाशः ', target: 'उज्ज्वलः', after: ' भवति।', answer: 'उत् + ज्वलः', options: ['उत् + ज्वलः', 'उज् + ज्वलः', 'उद् + वलः'], explain: 'त्/द् + ज् → ज्' },
+          { before: 'रात्रौ ', target: 'रामश्शेते', after: ' इति श्लोके पठितम्।', answer: 'रामस् + शेते', options: ['रामस् + शेते', 'रामश् + शेते', 'राम + शेते'], explain: 'स् + श् → श्' },
+          { before: 'बालकः ', target: 'हरिश्चन्द्रः', after: ' सत्यवादी आसीत्।', answer: 'हरिस् + चन्द्रः', options: ['हरिस् + चन्द्रः', 'हरि + चन्द्रः', 'हरिश् + चन्द्रः'], explain: 'स् + च् → श्' },
+          { before: 'वयं ', target: 'सज्जनैः', after: ' सह मित्रतां कुर्मः।', answer: 'सत् + जनैः', options: ['सत् + जनैः', 'सज् + जनैः', 'स + जनैः'], explain: 'त्/द् + ज् → ज्' }
+        ],
+        blanks: [
+          { prompt: 'मन<span class="t-sthani">स्</span> + <span class="t-para">च</span>ञ्चलम्', answer: 'मनश्चञ्चलम्', chips: ['मनश्चञ्चलम्', 'मनसचञ्चलम्', 'मनच्चञ्चलम्'] },
+          { prompt: 'शर<span class="t-sthani">त्</span> + <span class="t-para">च</span>न्द्रः', answer: 'शरच्चन्द्रः', chips: ['शरच्चन्द्रः', 'शरत्चन्द्रः', 'शरज्चन्द्रः'] },
+          { prompt: 'बृह<span class="t-sthani">त्</span> + <span class="t-para">ज</span>नः', answer: 'बृहज्जनः', chips: ['बृहज्जनः', 'बृहत्जनः', 'बृहच्चनः'] },
+          { prompt: 'क<span class="t-sthani">स्</span> + <span class="t-para">चि</span>त्', answer: 'कश्चित्', chips: ['कश्चित्', 'कस्चित्', 'कच्चित्'] },
+          { prompt: 'त<span class="t-sthani">त्</span> + <span class="t-para">च</span>रितम्', answer: 'तच्चरितम्', chips: ['तच्चरितम्', 'तत्चरितम्', 'तज्जरितम्'] }
+        ]
+      },
+
+      // 10. जश्त्व सन्धिः
+      {
+        id: 'jashtva',
+        num: 10,
+        category: 'हल्-सन्धिः (Consonant Sandhi)',
+        title: 'जश्त्व सन्धिः',
+        engTitle: 'Jaśtva Sandhi (Word-Final Voicing)',
+        sutraSamhita: 'झलां जशोऽन्ते',
+        sutraRef: 'अष्टाध्यायी 8.2.39',
+        adhikara: null,
+        sutraWords: [
+          { word: 'झलाम्', vibhakti: 'षष्ठी (6th)', role: 'स्थानी (Sthānī)', type: 'sthani', meaning: 'झल् — 1st, 2nd, 3rd, 4th stops + sibilants/ह् at word-end.' },
+          { word: 'जशः', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Ādeśa)', type: 'adesha', meaning: 'जश् — 3rd voiced stops (ज्, ब्, ग्, ड्, द्).' },
+          { word: 'अन्ते', vibhakti: 'सप्तमी (7th)', role: 'स्थानम् (Word-End)', type: 'para', meaning: 'पदान्ते — at the end of a pada (before vowels or soft consonants).' }
+        ],
+        meaningSkt: '<span class="t-para">पदान्ते स्थितानां</span> <span class="t-sthani">झलां (वर्गप्रथमादीनां)</span> स्थाने स्ववर्गस्य तृतीयः वर्णः <span class="t-adesha">जश् (ग्, ज्, ड्, द्, ब्)</span> आदेशः भवति।',
+        meaningEng: 'At the <span class="t-para">end of a word (padānta)</span>, any stop consonant <span class="t-sthani">(jhal: k, c, ṭ, t, p etc.)</span> is replaced by the corresponding <span class="t-adesha">3rd voiced stop (jaś: g, j, ḍ, d, b)</span>.',
+        chartColumns: ['स्थानी (पदान्त झल्)', '→ आदेशः (जश् — 3rd)', 'उदाहरणम्'],
+        chartRows: [
+          ['<span class="v-sthani">क् / ख् / ग् / घ्</span>', '<span class="v-adesha">ग्</span>', 'वाक् + ईशः = <strong>वागीशः</strong>'],
+          ['<span class="v-sthani">च् / छ् / ज् / झ्</span>', '<span class="v-adesha">ज्</span>', 'अच् + अन्तः = <strong>अजन्तः</strong>'],
+          ['<span class="v-sthani">ट् / ठ् / ड् / ढ्</span>', '<span class="v-adesha">ड्</span>', 'षट् + आननः = <strong>षडाननः</strong>'],
+          ['<span class="v-sthani">त् / थ् / द् / ध्</span>', '<span class="v-adesha">द्</span>', 'जगत् + ईशः = <strong>जगदीशः</strong>'],
+          ['<span class="v-sthani">प् / फ् / ब् / भ्</span>', '<span class="v-adesha">ब्</span>', 'सुप् + अन्तः = <strong>सुबन्तः</strong>']
+        ],
+        examples: [
+          {
+            label: 'वाक् + ईशः = वागीशः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'वा + <span class="v-sthani">क्</span> (पदान्त) + <span class="v-para">ई</span>शः', note: 'Word-final क् is a झल्.' },
+              { title: '2. सूत्र-प्रवृत्तिः (झलां जशोऽन्ते 8.2.39)', expr: '<span class="v-sthani">क्</span> → <span class="v-adesha">ग्</span>', note: 'क् becomes its 3rd voiced counterpart ग्.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'वा + <span class="v-adesha">ग्</span> + ईशः = <strong>वागीशः</strong>', note: 'Final form (Lord of Speech).' }
+            ]
+          },
+          {
+            label: 'जगत् + ईशः = जगदीशः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'जग + <span class="v-sthani">त्</span> (पदान्त) + <span class="v-para">ई</span>शः', note: 'Word-final त् is a झल्.' },
+              { title: '2. सूत्र-प्रवृत्तिः', expr: '<span class="v-sthani">त्</span> → <span class="v-adesha">द्</span>', note: 'त् becomes 3rd dental द्.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'जग + <span class="v-adesha">द्</span> + ईशः = <strong>जगदीशः</strong>', note: 'Final form (Lord of the Universe).' }
+            ]
+          },
+          {
+            label: 'षट् + आननः = षडाननः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'ष + <span class="v-sthani">ट्</span> (पदान्त) + <span class="v-para">आ</span>ननः', note: 'Word-final ट् is a झल्.' },
+              { title: '2. सूत्र-प्रवृत्तिः', expr: '<span class="v-sthani">ट्</span> → <span class="v-adesha">ड्</span>', note: 'ट् becomes 3rd retroflex ड्.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'ष + <span class="v-adesha">ड्</span> + आननः = <strong>षडाननः</strong>', note: 'Final form (Kārtikeya).' }
+            ]
+          }
+        ],
+        story: [
+          { before: 'बृहस्पतिः देवानां ', target: 'वागीशः', after: ' अस्ति।', answer: 'वाक् + ईशः', options: ['वाक् + ईशः', 'वाग् + ईशः', 'वाक + ईशः'], explain: 'पदान्त क् → ग् (जश्त्वम्)' },
+          { before: 'वयं सर्वे ', target: 'जगदीशं', after: ' नमामः।', answer: 'जगत् + ईशम्', options: ['जगत् + ईशम्', 'जगद् + ईशम्', 'जगत + ईशम्'], explain: 'पदान्त त् → द्' },
+          { before: 'व्याकरणे ', target: 'अजन्तः', after: ' शब्दः प्रसिद्धः अस्ति।', answer: 'अच् + अन्तः', options: ['अच् + अन्तः', 'अज् + अन्तः', 'अच + अन्तः'], explain: 'पदान्त च् → ज्' },
+          { before: 'कार्तिकेयः ', target: 'षडाननः', after: ' इति कथ्यते।', answer: 'षट् + आननः', options: ['षट् + आननः', 'षड् + आननः', 'षट + आननः'], explain: 'पदान्त ट् → ड्' },
+          { before: 'साधुः सदैव ', target: 'सदाचारं', after: ' पालयति।', answer: 'सत् + आचारम्', options: ['सत् + आचारम्', 'सद् + आचारम्', 'सदा + चारम्'], explain: 'पदान्त त् → द्' }
+        ],
+        blanks: [
+          { prompt: 'द<span class="t-sthani">िक्</span> + अम्बरः', answer: 'दिगम्बरः', chips: ['दिगम्बरः', 'दिकम्बरः', 'दिङ्म्बरः'] },
+          { prompt: 'त<span class="t-sthani">त्</span> + एव', answer: 'तदेव', chips: ['तदेव', 'ततेव', 'तथैव'] },
+          { prompt: 'अ<span class="t-sthani">प्</span> + जम्', answer: 'अब्जम्', chips: ['अब्जम्', 'अप्जम्', 'अम्जम्'] },
+          { prompt: 'ष<span class="t-sthani">ट्</span> + दर्शनम्', answer: 'षड्दर्शनम्', chips: ['षड्दर्शनम्', 'षट्दर्शनम्', 'षण्दर्शनम्'] },
+          { prompt: 'सु<span class="t-sthani">प्</span> + अन्तः', answer: 'सुबन्तः', chips: ['सुबन्तः', 'सुपन्तः', 'सुमन्तः'] }
+        ]
+      },
+
+      // 11. अनुनासिक सन्धिः
+      {
+        id: 'anunasika',
+        num: 11,
+        category: 'हल्-सन्धिः (Consonant Sandhi)',
+        title: 'अनुनासिक सन्धिः',
+        engTitle: 'Anunāsika Sandhi (Nasal Assimilation)',
+        sutraSamhita: 'यरोऽनुनासिकेऽनुनासिको वा',
+        sutraRef: 'अष्टाध्यायी 8.4.45 (+ वार्तिकम्)',
+        adhikara: 'वार्तिकम्: प्रत्यये भाषायां नित्यम् — Obligatory before a nasal-initial suffix (like मयट्, मात्रच्)',
+        sutraWords: [
+          { word: 'यरः (पदान्तस्य)', vibhakti: 'षष्ठी (6th)', role: 'स्थानी (Sthānī)', type: 'sthani', meaning: 'Any word-final consonant except ह् (typically क्, ट्, त्, प्).' },
+          { word: 'अनुनासिके', vibhakti: 'सप्तमी (7th)', role: 'परनिमित्तम् (Para-nimitta)', type: 'para', meaning: 'A following nasal consonant (ङ्, ञ्, ण्, न्, म्).' },
+          { word: 'अनुनासिकः', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Ādeśa)', type: 'adesha', meaning: 'The 5th nasal of the same class (ङ्, ञ्, ण्, न्, म्) — optionally (वा), or obligatorily before suffixes.' }
+        ],
+        meaningSkt: '<span class="t-sthani">पदान्तस्य यरः (क्, ट्, त्, प् इत्यादेः)</span> <span class="t-para">अनुनासिके (न्, म्) परे</span> स्ववर्गस्य पञ्चमः <span class="t-adesha">अनुनासिकः (ङ्, ण्, न्, म्)</span> आदेशः विकल्पेन भवति। (प्रत्यये परे नित्यं भवति)।',
+        meaningEng: 'When a <span class="t-sthani">word-final stop (k, ṭ, t, p)</span> is followed by a <span class="t-para">nasal (n, m)</span>, it optionally becomes the <span class="t-adesha">nasal of its own class (ṅ, ṇ, n, m)</span>. Before a suffix (e.g., -maya), it is obligatory.',
+        chartColumns: ['स्थानी (षष्ठी)', '+ परनिमित्तम् (सप्तमी)', '→ आदेशः (प्रथमा)', 'उदाहरणम्'],
+        chartRows: [
+          ['<span class="v-sthani">क् / ग्</span>', '<span class="v-para">न् / म्</span>', '<span class="v-adesha">ङ्</span>', 'वाक् + मयम् = <strong>वाङ्मयम्</strong>'],
+          ['<span class="v-sthani">ट् / ड्</span>', '<span class="v-para">न् / म्</span>', '<span class="v-adesha">ण्</span>', 'षट् + मासाः = <strong>षण्मासाः</strong>'],
+          ['<span class="v-sthani">त् / द्</span>', '<span class="v-para">न् / म्</span>', '<span class="v-adesha">न्</span>', 'एतत् + मुरारिः = <strong>एतन्मुरारिः</strong>'],
+          ['<span class="v-sthani">प् / ब्</span>', '<span class="v-para">न् / म्</span>', '<span class="v-adesha">म्</span>', 'अप् + मयम् = <strong>अम्मयम्</strong>']
+        ],
+        examples: [
+          {
+            label: 'एतत् + मुरारिः = एतन्मुरारिः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'एत + <span class="v-sthani">त्</span> + <span class="v-para">म्</span> + उरारिः', note: 'Word-final त् is followed by nasal म्.' },
+              { title: '2. सूत्र-प्रवृत्तिः (यरोऽनुनासिकेऽनुनासिको वा 8.4.45)', expr: '<span class="v-sthani">त्</span> → <span class="v-adesha">न्</span> (विकल्पेन)', note: 'त् becomes dental nasal न् (alternative: एतद्मुरारिः).' },
+              { title: '3. वर्णसंयोजनम्', expr: 'एत + <span class="v-adesha">न्</span> + <span class="v-para">म्</span> + उरारिः = <strong>एतन्मुरारिः</strong>', note: 'Final form.' }
+            ]
+          },
+          {
+            label: 'वाक् + मयम् = वाङ्मयम्',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'वा + <span class="v-sthani">क्</span> + <span class="v-para">म्</span> + अयम् (प्रत्ययः)', note: 'Word-final क् is followed by nasal suffix मयट्.' },
+              { title: '2. नित्य-अनुनासिकः (प्रत्यये भाषायां नित्यम्)', expr: '<span class="v-sthani">क्</span> → <span class="v-adesha">ङ्</span> (नित्यम्)', note: 'Obligatorily becomes velar nasal ङ्.' },
+              { title: '3. वर्णसंयोजनम्', expr: 'वा + <span class="v-adesha">ङ्</span> + <span class="v-para">म्</span> + अयम् = <strong>वाङ्मयम्</strong>', note: 'Final form (literature).' }
+            ]
+          },
+          {
+            label: 'जगत् + नाथः = जगन्नाथः',
+            steps: [
+              { title: '1. वर्णविश्लेषणम्', expr: 'जग + <span class="v-sthani">त्</span> + <span class="v-para">न्</span> + आथः', note: 'Word-final त् meets nasal न्.' },
+              { title: '2. अनुनासिक-आदेशः', expr: '<span class="v-sthani">त्</span> → <span class="v-adesha">न्</span>', note: 'त् becomes न्.' },
+              { title: '3. वर्णसंयोजनम्', expr: '<strong>जगन्नाथः</strong>', note: 'Final form.' }
+            ]
+          }
+        ],
+        story: [
+          { before: 'संस्कृतं ', target: 'वाङ्मयं', after: ' अतिसमृद्धम् अस्ति।', answer: 'वाक् + मयम्', options: ['वाक् + मयम्', 'वाङ् + मयम्', 'वाग् + मयम्'], explain: 'क् + म् (प्रत्ययः) → ङ् (नित्यम्)' },
+          { before: 'पुर्यां श्री', target: 'जगन्नाथः', after: ' विराजते।', answer: 'जगत् + नाथः', options: ['जगत् + नाथः', 'जगन् + नाथः', 'जगद् + नाथः'], explain: 'त् + न् → न्' },
+          { before: 'एकस्मिन् अयने ', target: 'षण्मासाः', after: ' भवन्ति।', answer: 'षट् + मासाः', options: ['षट् + मासाः', 'षण् + मासाः', 'षड् + मासाः'], explain: 'ट् + म् → ण्' },
+          { before: 'जीवने सदैव ', target: 'उन्नतिः', after: ' कर्तव्या।', answer: 'उत् + नतिः', options: ['उत् + नतिः', 'उन् + नतिः', 'उद् + नतिः'], explain: 'त् + न् → न्' },
+          { before: 'एतत् शरीरं ', target: 'चिन्मयम्', after: ' अस्ति।', answer: 'चित् + मयम्', options: ['चित् + मयम्', 'चिन् + मयम्', 'चिद् + मयम्'], explain: 'त् + म् (प्रत्ययः) → न्' }
+        ],
+        blanks: [
+          { prompt: 'त<span class="t-sthani">त्</span> + <span class="t-para">म</span>यम्', answer: 'तन्मयम्', chips: ['तन्मयम्', 'तद्मयम्', 'तत्मयम्'] },
+          { prompt: 'द<span class="t-sthani">िक्</span> + <span class="t-para">ना</span>गः', answer: 'दिङ्नागः', chips: ['दिङ्नागः', 'दिग्नागः', 'दिकनागः'] },
+          { prompt: 'स<span class="t-sthani">त्</span> + <span class="t-para">मा</span>र्गः', answer: 'सन्मार्गः', chips: ['सन्मार्गः', 'सद्मार्गः', 'सत्मार्गः'] },
+          { prompt: 'ष<span class="t-sthani">ट्</span> + <span class="t-para">मु</span>खः', answer: 'षण्मुखः', chips: ['षण्मुखः', 'षड्मुखः', 'षट्मुखः'] },
+          { prompt: 'मृ<span class="t-sthani">त्</span> + <span class="t-para">म</span>यम्', answer: 'मृन्मयम्', chips: ['मृन्मयम्', 'मृद्मयम्', 'मृत्मयम्'] }
+        ]
+      },
+
+      // =================================================================
+      // CATEGORY C: स्वादि / विसर्ग-सन्धिः (SVĀDI / VISARGA SANDHI) — 2 MODULES
+      // =================================================================
+      {
+        id: 'svadi_utva',
+        num: 12,
+        category: 'स्वादि / विसर्ग-सन्धिः (Visarga Sandhi)',
+        title: 'स्वादिः — उत्वम् / ओकार-प्रक्रिया',
+        engTitle: 'Svādi Sandhi: Utva & O-kāra Prakriyā',
+        sutraSamhita: 'अतो रोरप्लुतादप्लुते • हशि च',
+        sutraRef: 'अष्टाध्यायी 6.1.113 & 6.1.114',
+        adhikara: 'प्रक्रिया-क्रमः: विसर्गः → स् → रुँ → उ → गुणः (ओ) → पूर्वरूपम् / प्रयोगः',
+        sutraWords: [
+          { word: 'अतः (अप्लुतात्)', vibhakti: 'पञ्चमी (5th)', role: 'पूर्वनिमित्तम् (Pūrva-nimitta)', type: 'purva', meaning: 'Short अ preceding रुँ (from word-final स्/विसर्ग).' },
+          { word: 'रोः', vibhakti: 'षष्ठी (6th)', role: 'स्थानी (Sthānī)', type: 'sthani', meaning: 'रुँ (the र् derived from ससजुषो रुः 8.2.66).' },
+          { word: 'उत्', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Ādeśa)', type: 'adesha', meaning: 'उ (which then merges with preceding अ to form ओ by आद्गुणः!).' },
+          { word: 'अप्लुते / हशि', vibhakti: 'सप्तमी (7th)', role: 'परनिमित्तम् (Para-nimitta)', type: 'para', meaning: 'Followed by short अ (6.1.113) OR any soft consonant हश् (6.1.114).' }
+        ],
+        meaningSkt: '<span class="t-purva">ह्रस्व-अकारात् परस्य</span> <span class="t-sthani">रुँ-कारस्य</span> स्थाने <span class="t-para">ह्रस्वे अकारे (6.1.113) हशि च (6.1.114) परे</span> <span class="t-adesha">उकारः</span> भवति। ततः <span class="t-adesha">अ + उ = ओ</span> (आद्गुणः) भवति। अकारे परे पूर्वरूपम् (ऽ) अपि भवति।',
+        meaningEng: 'When <span class="t-sthani">ru (from -as / -aḥ)</span> preceded by <span class="t-purva">short a</span> is followed by <span class="t-para">short a or any voiced consonant (haś)</span>, <span class="t-sthani">ru</span> becomes <span class="t-adesha">u</span>. Then <span class="t-purva">a</span> + <span class="t-adesha">u</span> → <span class="t-adesha">o</span> (Guṇa). If followed by short a, Pūrvarūpa (ऽ) also applies.',
+        chartColumns: ['पूर्वनिमित्तम् (पञ्चमी)', 'स्थानी (षष्ठी)', '+ परनिमित्तम् (सप्तमी)', '→ प्रक्रिया & फलम्'],
+        chartRows: [
+          ['<span class="v-purva">ह्रस्व अ</span>', '<span class="v-sthani">स् → रुँ</span>', '<span class="v-para">ह्रस्व अ</span>', 'उ → <span class="v-adesha">ओ</span> + ऽ (रामः + अयम् = <strong>रामोऽयम्</strong>)'],
+          ['<span class="v-purva">ह्रस्व अ</span>', '<span class="v-sthani">स् → रुँ</span>', '<span class="v-para">हश् (मृदुव्यञ्जनम्)</span>', 'उ → <span class="v-adesha">ओ</span> (शिवः + वन्द्यः = <strong>शिवो वन्द्यः</strong>)']
+        ],
+        examples: [
+          {
+            label: 'रामः + अयम् = रामोऽयम्',
+            steps: [
+              { title: '1. सकार-अवस्था (Original -स्)', expr: 'राम<span class="v-sthani">स्</span> + <span class="v-para">अ</span>यम्', note: 'Visarga comes from word-final स् (सुँ प्रत्ययः).' },
+              { title: '2. रुत्वम् (ससजुषो रुः 8.2.66)', expr: 'राम् + <span class="v-purva">अ</span> + <span class="v-sthani">रुँ</span> + <span class="v-para">अ</span>यम्', note: 'Word-final स् becomes रुँ (र्).' },
+              { title: '3. उत्वम् (अतो रोरप्लुतादप्लुते 6.1.113)', expr: 'राम् + <span class="v-purva">अ</span> + <span class="v-adesha">उ</span> + <span class="v-para">अ</span>यम्', note: 'Between short अ and short अ, रुँ becomes उ.' },
+              { title: '4. गुणः (आद्गुणः 6.1.87)', expr: 'राम् + <span class="v-adesha">ओ</span> + <span class="v-para">अ</span>यम् (रामो + अयम्)', note: 'अ + उ merges into single Guṇa vowel ओ.' },
+              { title: '5. पूर्वरूपम् (एङः पदान्तादति 6.1.109)', expr: '<strong>रामोऽयम्</strong>', note: 'Word-final ओ + short अ → ओऽ.' }
+            ]
+          },
+          {
+            label: 'शिवः + वन्द्यः = शिवो वन्द्यः',
+            steps: [
+              { title: '1. रुत्वम् (ससजुषो रुः 8.2.66)', expr: 'शिव् + <span class="v-purva">अ</span> + <span class="v-sthani">रुँ</span> + <span class="v-para">व्</span>अन्द्यः', note: 'स् becomes रुँ; following व् is in हश् (voiced consonants).' },
+              { title: '2. उत्वम् (हशि च 6.1.114)', expr: 'शिव् + <span class="v-purva">अ</span> + <span class="v-adesha">उ</span> + <span class="v-para">व</span>न्द्यः', note: 'Before हश्, रुँ becomes उ.' },
+              { title: '3. गुणः (आद्गुणः 6.1.87)', expr: 'शिव् + <span class="v-adesha">ओ</span> + वन्द्यः = <strong>शिवो वन्द्यः</strong>', note: 'अ + उ → ओ.' }
+            ]
+          },
+          {
+            label: 'मनः + रथः = मनोरथः',
+            steps: [
+              { title: '1. रुत्वम्', expr: 'मन् + <span class="v-purva">अ</span> + <span class="v-sthani">रुँ</span> + <span class="v-para">र्</span>अथः', note: 'मनस् → मनरुँ; र् is in हश्.' },
+              { title: '2. उत्वम् (हशि च 6.1.114)', expr: 'मन् + <span class="v-purva">अ</span> + <span class="v-adesha">उ</span> + रथः', note: 'रुँ becomes उ.' },
+              { title: '3. गुणः (आद्गुणः)', expr: 'मन् + <span class="v-adesha">ओ</span> + रथः = <strong>मनोरथः</strong>', note: 'अ + उ → ओ.' }
+            ]
+          }
+        ],
+        story: [
+          { before: '', target: 'रामोऽयम्', after: ' अयोध्यायाः राजा अस्ति।', answer: 'रामः + अयम्', options: ['रामः + अयम्', 'रामो + अयम्', 'राम + अयम्'], explain: 'रामस् → रुँ → उ → ओ + ऽ' },
+          { before: 'सः ', target: 'शिवो वन्द्यः', after: ' इति स्तुतिं करोति।', answer: 'शिवः + वन्द्यः', options: ['शिवः + वन्द्यः', 'शिवो + वन्द्यः', 'शिव + वन्द्यः'], explain: 'हशि च → उ → ओ' },
+          { before: 'मम ', target: 'मनोरथः', after: ' अद्य पूर्णः अभवत्।', answer: 'मनः + रथः', options: ['मनः + रथः', 'मनो + रथः', 'मन + रथः'], explain: 'मनस् + रथः → हशि च → ओ' },
+          { before: '', target: 'बालोऽपि', after: ' संस्कृतं सम्यक् वदति।', answer: 'बालः + अपि', options: ['बालः + अपि', 'बालो + अपि', 'बाल + अपि'], explain: 'अतो रोरप्लुतादप्लुते → ओ + ऽ' },
+          { before: 'तस्य ', target: 'यशोदा', after: ' माता अतीव प्रसन्ना अस्ति।', answer: 'यशः + दा', options: ['यशः + दा', 'यशो + दा', 'यश + दा'], explain: 'यशस् + दा → हशि च → ओ' }
+        ],
+        blanks: [
+          { prompt: 'कः + <span class="t-para">अ</span>पि', answer: 'कोऽपि', chips: ['कोऽपि', 'कःपि', 'कापि'] },
+          { prompt: 'देवः + <span class="t-para">ग</span>च्छति', answer: 'देवो गच्छति', chips: ['देवो गच्छति', 'देव गच्छति', 'देवा गच्छति'] },
+          { prompt: 'प्रथमः + <span class="t-para">अ</span>ध्यायः', answer: 'प्रथमोऽध्यायः', chips: ['प्रथमोऽध्यायः', 'प्रथमाध्यायः', 'प्रथमःध्यायः'] },
+          { prompt: 'तपः + <span class="t-para">व</span>नम्', answer: 'तपोवनम्', chips: ['तपोवनम्', 'तपवनम्', 'तपावनम्'] },
+          { prompt: 'मनः + <span class="t-para">ह</span>रः', answer: 'मनोहरः', chips: ['मनोहरः', 'मनहरः', 'मनाहरः'] }
+        ]
+      },
+
+      // 13. स्वादिः — विसर्ग-लोप-प्रक्रिया
+      {
+        id: 'svadi_lopa',
+        num: 13,
+        category: 'स्वादि / विसर्ग-सन्धिः (Visarga Sandhi)',
+        title: 'स्वादिः — विसर्ग-लोप-प्रक्रिया',
+        engTitle: 'Svādi Sandhi: Visarga & R-Lopa Prakriyā',
+        sutraSamhita: 'भोभगोअघोअपूर्वस्य योऽशि • लोपः शाकल्यस्य • हलि सर्वेषाम् • एतत्तदोः सुलोपः • रो रि',
+        sutraRef: 'अष्टाध्यायी 8.3.17, 8.3.19, 8.3.22, 6.1.132, 8.3.14 & 6.3.111',
+        adhikara: 'लोप-प्रक्रिया: यत्व-लोपः (देवा इह, रामा गच्छन्ति) • सुलोपः (स गच्छति) • रेफलोप-दीर्घः (पुनारमते)',
+        sutraWords: [
+          { word: 'अवर्णपूर्वस्य रोः', vibhakti: 'षष्ठी (6th)', role: 'स्थानी (Sthānī)', type: 'sthani', meaning: 'रुँ preceded by अ or आ (also सः/एषः सुँ, and र् before र्).' },
+          { word: 'यः → लोपः', vibhakti: 'प्रथमा (1st)', role: 'आदेशः (Ādeśa)', type: 'adesha', meaning: 'First य् (8.3.17), then लोपः (elision) by 8.3.19 / 8.3.22.' },
+          { word: 'अशि / हलि / रि', vibhakti: 'सप्तमी (7th)', role: 'परनिमित्तम् (Para-nimitta)', type: 'para', meaning: 'Before vowels/voiced consonants (अश्), consonants (हल्), or र् (रो रि).' }
+        ],
+        meaningSkt: '१) <span class="t-purva">आकारात् परस्य</span> <span class="t-sthani">रुँ-कारस्य</span> <span class="t-para">अशि परे</span> <span class="t-adesha">य् → लोपः</span> भवति (देवाः + इह = देवा इह; रामाः + गच्छन्ति = रामा गच्छन्ति)।<br/>२) <span class="t-sthani">सः / एषः</span> इत्यनयोः <span class="t-para">हलि परे</span> <span class="t-adesha">सुलोपः</span> (स गच्छति)।<br/>३) <span class="t-sthani">रेफस्य</span> <span class="t-para">रेफे परे</span> <span class="t-adesha">लोपः + पूर्वस्य दीर्घः</span> (पुनः + रमते = पुनारमते)।',
+        meaningEng: '1) After <span class="t-purva">ā (or a before dissimilar vowel)</span>, <span class="t-sthani">ru</span> becomes <span class="t-adesha">y → elided (lopa)</span> before vowels/soft consonants.<br/>2) <span class="t-sthani">saḥ / eṣaḥ</span> drop their visarga before any consonant (6.1.132).<br/>3) <span class="t-sthani">r</span> before <span class="t-para">r</span> is dropped (8.3.14) and the preceding short vowel is lengthened (6.3.111).',
+        chartColumns: ['नियमः (Sūtra)', 'स्थानी + निमित्तम्', '→ आदेशः (प्रक्रिया)', 'उदाहरणम्'],
+        chartRows: [
+          ['यत्व-लोपः (8.3.17, 19)', '<span class="v-purva">आ</span> + <span class="v-sthani">रुँ</span> + <span class="v-para">स्वरः</span>', '<span class="v-adesha">य् → लोपः</span>', 'देवाः + इह = <strong>देवा इह</strong>'],
+          ['हलि सर्वेषाम् (8.3.22)', '<span class="v-purva">आ</span> + <span class="v-sthani">रुँ</span> + <span class="v-para">हश्</span>', '<span class="v-adesha">य् → नित्यलोपः</span>', 'रामाः + गच्छन्ति = <strong>रामा गच्छन्ति</strong>'],
+          ['एतत्तदोः सुलोपः (6.1.132)', '<span class="v-sthani">सः / एषः</span> + <span class="v-para">हल्</span>', '<span class="v-adesha">विसर्गलोपः</span>', 'सः + गच्छति = <strong>स गच्छति</strong>'],
+          ['रो रि + दीर्घः (8.3.14, 6.3.111)', '<span class="v-sthani">र्</span> + <span class="v-para">र्</span>', '<span class="v-adesha">लोपः + दीर्घः</span>', 'पुनः + रमते = <strong>पुनारमते</strong>']
+        ],
+        examples: [
+          {
+            label: 'देवाः + इह = देवा इह',
+            steps: [
+              { title: '1. रुत्वम् (ससजुषो रुः 8.2.66)', expr: 'देव् + <span class="v-purva">आ</span> + <span class="v-sthani">रुँ</span> + <span class="v-para">इ</span>ह', note: 'देवास् → देवारुँ.' },
+              { title: '2. यत्वम् (भोभगोअघोअपूर्वस्य योऽशि 8.3.17)', expr: 'देवा + <span class="v-adesha">य्</span> + <span class="v-para">इ</span>ह', note: 'रुँ preceded by आ becomes य् before vowel इ.' },
+              { title: '3. लोपः (लोपः शाकल्यस्य 8.3.19)', expr: '<strong>देवा इह</strong>', note: 'य् is dropped; no further Guṇa Sandhi (असिद्धत्वात्).' }
+            ]
+          },
+          {
+            label: 'रामाः + गच्छन्ति = रामा गच्छन्ति',
+            steps: [
+              { title: '1. रुत्वम्', expr: 'रामा + <span class="v-sthani">रुँ</span> + <span class="v-para">ग</span>च्छन्ति', note: 'रामास् → रामारुँ.' },
+              { title: '2. यत्वम् (8.3.17)', expr: 'रामा + <span class="v-adesha">य्</span> + <span class="v-para">ग</span>च्छन्ति', note: 'रुँ becomes य् before voiced consonant ग्.' },
+              { title: '3. नित्यलोपः (हलि सर्वेषाम् 8.3.22)', expr: '<strong>रामा गच्छन्ति</strong>', note: 'य् is obligatorily dropped before consonants.' }
+            ]
+          },
+          {
+            label: 'सः + गच्छति = स गच्छति',
+            steps: [
+              { title: '1. पदस्थितिः', expr: '<span class="v-sthani">सः</span> (तद्-शब्दः) + <span class="v-para">ग</span>च्छति (हल्)', note: 'सः is followed by a consonant (anything except अ).' },
+              { title: '2. सुलोपः (एतत्तदोः सुलोपः 6.1.132)', expr: 'स + <span class="v-adesha">लोपः</span> + गच्छति = <strong>स गच्छति</strong>', note: 'The सुँ (visarga) of सः / एषः is dropped.' }
+            ]
+          },
+          {
+            label: 'पुनः + रमते = पुनारमते',
+            steps: [
+              { title: '1. रेफ-स्थितिः', expr: 'पुन<span class="v-sthani">र्</span> + <span class="v-para">र्</span>अमते', note: 'पुनर् ends in र्, followed by र् of रमते.' },
+              { title: '2. रेफलोपः (रो रि 8.3.14)', expr: 'पुन + <span class="v-adesha">लोपः</span> + रमते', note: 'The first र् is dropped before the second र्.' },
+              { title: '3. पूर्वदीर्घः (ढ्रलोपे पूर्वस्य दीर्घोऽणः 6.3.111)', expr: 'पुन<span class="v-adesha">आ</span> + रमते = <strong>पुनारमते</strong>', note: 'Preceding short अ lengthens to आ.' }
+            ]
+          }
+        ],
+        story: [
+          { before: 'अस्मिन् यज्ञे ', target: 'देवा इह', after: ' आगच्छन्ति।', answer: 'देवाः + इह', options: ['देवाः + इह', 'देवा + इह', 'देवः + इह'], explain: 'आ + रुँ + स्वरः → य् → लोपः (8.3.19)' },
+          { before: 'प्रातःकाले ', target: 'छात्रा गच्छन्ति', after: ' विद्यालयं प्रति।', answer: 'छात्राः + गच्छन्ति', options: ['छात्राः + गच्छन्ति', 'छात्रः + गच्छन्ति', 'छात्रा + गच्छन्ति'], explain: 'आ + रुँ + हश् → य् → नित्यलोपः (8.3.22)' },
+          { before: '', target: 'स पठति', after: ' प्रतिदिनं संस्कृतम्।', answer: 'सः + पठति', options: ['सः + पठति', 'स + पठति', 'सा + पठति'], explain: 'एतत्तदोः सुलोपः (6.1.132)' },
+          { before: 'बालकः क्रीडित्वा ', target: 'पुनारमते', after: ' उद्याने।', answer: 'पुनः + रमते', options: ['पुनः + रमते', 'पुना + रमते', 'पुन + रमते'], explain: 'रो रि (8.3.14) + ढ्रलोपे पूर्वस्य दीर्घः (6.3.111)' },
+          { before: '', target: 'अर्जुन उवाच', after: ' श्रीकृष्णं प्रति।', answer: 'अर्जुनः + उवाच', options: ['अर्जुनः + उवाच', 'अर्जुन + उवाच', 'अर्जुनाः + उवाच'], explain: 'अ + रुँ + असवर्णस्वरः → य् → लोपः' }
+        ],
+        blanks: [
+          { prompt: 'बालाः + <span class="t-para">ह</span>सन्ति', answer: 'बाला हसन्ति', chips: ['बाला हसन्ति', 'बालो हसन्ति', 'बालाःहसन्ति'] },
+          { prompt: 'एषः + <span class="t-para">वि</span>ष्णुः', answer: 'एष विष्णुः', chips: ['एष विष्णुः', 'एषो विष्णुः', 'एषा विष्णुः'] },
+          { prompt: 'हरिः + <span class="t-para">र</span>म्यः', answer: 'हरी रम्यः', chips: ['हरी रम्यः', 'हरि रम्यः', 'हरिरम्यः'] },
+          { prompt: 'रामः + <span class="t-para">आ</span>गच्छति', answer: 'राम आगच्छति', chips: ['राम आगच्छति', 'रामो आगच्छति', 'रामा आगच्छति'] },
+          { prompt: 'शम्भुः + <span class="t-para">रा</span>जते', answer: 'शम्भू राजते', chips: ['शम्भू राजते', 'शम्भु राजते', 'शम्भो राजते'] }
+        ]
+      }
+    ];
+
+    // =====================================================================
+    // APPLICATION STATE
+    // =====================================================================
+    let activeModuleIndex = 0;
+    let activeExampleIndex = 0;
+    let activeStep = 1;
+    let showAllSteps = false;
+    let storyScores = [];
+    let blankScores = [];
+
+    const sidebarEl = document.getElementById('sidebar');
+    const sidebarContentEl = document.getElementById('sidebarContent');
+    const sidebarOverlayEl = document.getElementById('sidebarOverlay');
+    const menuBtn = document.getElementById('menuBtn');
+    const mainWorkspace = document.getElementById('mainWorkspace');
+
+    // Mobile drawer toggle
+    function toggleSidebar(force) {
+      const open = typeof force === 'boolean' ? force : !sidebarEl.classList.contains('open');
+      sidebarEl.classList.toggle('open', open);
+      sidebarOverlayEl.classList.toggle('open', open);
+    }
+    menuBtn.addEventListener('click', () => toggleSidebar());
+    sidebarOverlayEl.addEventListener('click', () => toggleSidebar(false));
+
+    // Normalize Sanskrit string for flexible matching
+    function normSkt(str) {
+      return (str || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/\s*\+\s*/g, ' + ')
+        .replace(/ं$/g, 'म्');
+    }
+
+    // =====================================================================
+    // RENDER SIDEBAR NAVIGATION
+    // =====================================================================
+    function renderSidebar() {
+      const categories = [];
+      SANDHI_DATA.forEach((m, idx) => {
+        let cat = categories.find(c => c.name === m.category);
+        if (!cat) {
+          cat = { name: m.category, items: [] };
+          categories.push(cat);
+        }
+        cat.items.push({ ...m, idx });
+      });
+
+      sidebarContentEl.innerHTML = categories.map(cat => `
+        <div class="sidebar-group">
+          <div class="sidebar-cat dev">${cat.name}</div>
+          ${cat.items.map(item => `
+            <button type="button" class="nav-item ${item.idx === activeModuleIndex ? 'active' : ''}" onclick="selectModule(${item.idx})">
+              <span class="nav-num">${item.num}</span>
+              <span>
+                <span class="nav-text-main">${item.title}</span>
+                <span class="nav-text-sub">${item.sutraSamhita.split('•')[0].trim()}</span>
+              </span>
+            </button>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function selectModule(idx) {
+      activeModuleIndex = idx;
+      activeExampleIndex = 0;
+      activeStep = 1;
+      showAllSteps = false;
+      const mod = SANDHI_DATA[idx];
+      storyScores = new Array(mod.story.length).fill(false);
+      blankScores = new Array(mod.blanks.length).fill(false);
+      renderSidebar();
+      renderWorkspace();
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =====================================================================
+    // RENDER MAIN WORKSPACE FOR ACTIVE MODULE
+    // =====================================================================
+    function renderWorkspace() {
+      const m = SANDHI_DATA[activeModuleIndex];
+
+      mainWorkspace.innerHTML = `
+        <!-- MODULE HERO -->
+        <div class="module-hero">
+          <div class="hero-badges">
+            <span class="badge badge-cat dev">${m.num}. ${m.category}</span>
+            <span class="badge badge-ref dev">${m.sutraRef}</span>
+            ${m.adhikara ? `<span class="badge badge-adhikara dev">★ ${m.adhikara}</span>` : ''}
+          </div>
+          <h2 class="hero-title">${m.title}</h2>
+          <p class="hero-subtitle">${m.engTitle}</p>
+          <div class="quick-jumps">
+            <a href="#sec-sutra">1. सूत्रम् एवं पदच्छेदः</a>
+            <a href="#sec-meaning">2. अर्थः</a>
+            <a href="#sec-chart">3. प्रक्रिया-सारणी</a>
+            <a href="#sec-derivation">4. उदाहरण-प्रक्रिया</a>
+            <a href="#sec-story">5. अभ्यासः १ (कथा)</a>
+            <a href="#sec-blanks">6. अभ्यासः २ (रिक्तस्थान)</a>
+          </div>
+        </div>
+
+        <!-- SECTION 1: सूत्रम् एवं पदच्छेदः -->
+        <section id="sec-sutra" class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-kicker">Section 1 • Sūtra &amp; Vibhakti Analysis</span>
+              <h3 class="card-title">सूत्रम् एवं पदच्छेदः <span>(Color-Coded Pāṇinian Breakdown)</span></h3>
+            </div>
+            <span class="badge badge-ref dev">${m.sutraRef}</span>
+          </div>
+
+          <div class="sutra-stage">
+            <div class="sutra-samhita">${m.sutraSamhita}</div>
+            <div class="sutra-words">
+              ${m.sutraWords.map((w, i) => `
+                <button type="button" class="sutra-word-btn sw-${w.type}" onclick="highlightVCard(${i})">${w.word}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="vibhakti-grid">
+            ${m.sutraWords.map((w, i) => `
+              <div id="vcard-${i}" class="v-card v-card-${w.type}">
+                <div class="v-card-top">
+                  <span class="v-card-word t-${w.type === 'neutral' ? 'ink' : w.type}">${w.word}</span>
+                  <span class="v-card-case dev">${w.vibhakti}</span>
+                </div>
+                <div class="v-card-role dev">${w.role}</div>
+                <div class="v-card-meaning dev">${w.meaning}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- SECTION 2: अर्थः -->
+        <section id="sec-meaning" class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-kicker">Section 2 • Meaning</span>
+              <h3 class="card-title">अर्थः <span>(Simple Sanskrit &amp; English)</span></h3>
+            </div>
+          </div>
+          <div class="meaning-grid">
+            <div class="meaning-box">
+              <h3 class="dev">सरलसंस्कृतम् (Simple Sanskrit)</h3>
+              <p class="meaning-skt">${m.meaningSkt}</p>
+            </div>
+            <div class="meaning-box">
+              <h3>Simple English Explanation</h3>
+              <p class="meaning-eng">${m.meaningEng}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: प्रक्रिया-सारणी -->
+        <section id="sec-chart" class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-kicker">Section 3 • Reference Chart</span>
+              <h3 class="card-title">प्रक्रिया-सारणी <span>(Prakriyā Quick Chart)</span></h3>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="prakriya-table dev">
+              <thead>
+                <tr>${m.chartColumns.map(col => `<th>${col}</th>`).join('')}</tr>
+              </thead>
+              <tbody>
+                ${m.chartRows.map(row => `
+                  <tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 4: उदाहरण-प्रक्रिया -->
+        <section id="sec-derivation" class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-kicker">Section 4 • Interactive Step-by-Step Derivation</span>
+              <h3 class="card-title">उदाहरण-प्रक्रिया <span>(Walkthrough)</span></h3>
+            </div>
+          </div>
+          <div class="ex-tabs" id="exTabs"></div>
+          <div class="stepper-bar">
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <button type="button" class="btn" id="btnPrev" onclick="changeStep(-1)">← Previous</button>
+              <button type="button" class="btn btn-primary" id="btnNext" onclick="changeStep(1)">Next Step →</button>
+            </div>
+            <div style="display:flex; gap:0.65rem; align-items:center;">
+              <span id="stepStatus" style="font-size:0.8rem; font-weight:600; color:var(--ink-muted);"></span>
+              <button type="button" class="btn btn-gold" id="btnToggleAll" onclick="toggleShowAll()">Show All Steps</button>
+            </div>
+          </div>
+          <div class="steps-list" id="stepsList"></div>
+        </section>
+
+        <!-- SECTION 5: अभ्यासः १ — कथायां सन्धिविच्छेदः -->
+        <section id="sec-story" class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-kicker">Section 5 • Practice 1 (5-Line Story)</span>
+              <h3 class="card-title">अभ्यासः १ — कथायां सन्धिविच्छेदः <span>(Split the Sandhi)</span></h3>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <span class="score-pill">Score: <span id="storyScoreVal">0</span> / ${m.story.length}</span>
+              <button type="button" class="btn" onclick="resetStory()">Reset</button>
+            </div>
+          </div>
+          <div class="exercise-list" id="storyList"></div>
+        </section>
+
+        <!-- SECTION 6: अभ्यासः २ — रिक्तस्थानपूर्तिः -->
+        <section id="sec-blanks" class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-kicker">Section 6 • Practice 2 (Join the Sandhi)</span>
+              <h3 class="card-title">अभ्यासः २ — रिक्तस्थानपूर्तिः <span>(Fill in the Blanks)</span></h3>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <span class="score-pill">Score: <span id="blankScoreVal">0</span> / ${m.blanks.length}</span>
+              <button type="button" class="btn" onclick="resetBlanks()">Reset</button>
+            </div>
+          </div>
+          <div class="exercise-list" id="blanksList"></div>
+        </section>
+      `;
+
+      renderDerivationArea();
+      renderStoryArea();
+      renderBlanksArea();
+    }
+
+    function highlightVCard(idx) {
+      document.querySelectorAll('.v-card').forEach((el, i) => {
+        el.classList.toggle('highlight', i === idx);
+      });
+    }
+
+    // =====================================================================
+    // SECTION 4: DERIVATION STEPPER
+    // =====================================================================
+    function renderDerivationArea() {
+      const m = SANDHI_DATA[activeModuleIndex];
+      const ex = m.examples[activeExampleIndex];
+      const total = ex.steps.length;
+      const visibleCount = showAllSteps ? total : activeStep;
+
+      document.getElementById('exTabs').innerHTML = m.examples.map((e, i) => `
+        <button type="button" class="ex-tab ${i === activeExampleIndex ? 'active' : ''}" onclick="selectExample(${i})">
+          ${i + 1}. ${e.label}
+        </button>
+      `).join('');
+
+      document.getElementById('stepsList').innerHTML = ex.steps.slice(0, visibleCount).map((s, idx) => `
+        <div class="step-card ${idx === total - 1 ? 'step-card-final' : ''}">
+          <div class="step-title dev">${s.title}</div>
+          <div class="step-expr">${s.expr}</div>
+          <div class="step-note">${s.note}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('stepStatus').textContent = showAllSteps ? `Showing All ${total} Steps` : `Step ${activeStep} of ${total}`;
+      document.getElementById('btnPrev').disabled = showAllSteps || activeStep <= 1;
+      document.getElementById('btnNext').disabled = showAllSteps || activeStep >= total;
+      document.getElementById('btnToggleAll').textContent = showAllSteps ? 'Step-by-Step Mode' : 'Show All Steps';
+    }
+
+    function selectExample(idx) {
+      activeExampleIndex = idx;
+      activeStep = 1;
+      showAllSteps = false;
+      renderDerivationArea();
+    }
+
+    function changeStep(delta) {
+      const total = SANDHI_DATA[activeModuleIndex].examples[activeExampleIndex].steps.length;
+      activeStep = Math.max(1, Math.min(total, activeStep + delta));
+      renderDerivationArea();
+    }
+
+    function toggleShowAll() {
+      showAllSteps = !showAllSteps;
+      renderDerivationArea();
+    }
+
+    // =====================================================================
+    // SECTION 5: 5-LINE STORY EXERCISE
+    // =====================================================================
+    function renderStoryArea() {
+      const m = SANDHI_DATA[activeModuleIndex];
+      document.getElementById('storyList').innerHTML = m.story.map((item, idx) => {
+        const sentenceHtml = item.customText
+          ? item.customText
+          : `${item.before}<span class="target-word">${item.target}</span>${item.after}`;
+        return `
+          <div class="ex-item">
+            <div class="story-line-row">
+              <span class="line-badge">${idx + 1}</span>
+              <div class="story-text">${sentenceHtml}</div>
+            </div>
+
+            <div class="options-row" id="story-opts-${idx}">
+              ${item.options.map(opt => `
+                <button type="button" class="opt-chip" onclick="pickStoryOption(${idx}, '${opt.replace(/'/g, "\\'")}', this)">${opt}</button>
+              `).join('')}
+            </div>
+
+            <div class="input-row">
+              <input type="text" id="story-in-${idx}" class="skt-input" placeholder="Or type split (पूर्वपदम् + उत्तरपदम्)" />
+              <button type="button" class="btn btn-primary" onclick="checkStoryInput(${idx})">Check</button>
+              <button type="button" class="btn" onclick="toggleStoryDrawer(${idx})">Show Answer</button>
+              <span id="story-fb-${idx}" class="feedback-msg"></span>
+            </div>
+
+            <div id="story-ans-${idx}" class="answer-drawer dev">
+              <strong>उत्तरम्:</strong> ${item.answer} &nbsp;|&nbsp; <span style="color:var(--ink-muted);">${item.explain}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateStoryScore();
+    }
+
+    function pickStoryOption(idx, chosen, btnEl) {
+      const item = SANDHI_DATA[activeModuleIndex].story[idx];
+      const inputEl = document.getElementById(`story-in-${idx}`);
+      const fbEl = document.getElementById(`story-fb-${idx}`);
+      const container = document.getElementById(`story-opts-${idx}`);
+
+      container.querySelectorAll('.opt-chip').forEach(b => b.classList.remove('correct', 'wrong'));
+      inputEl.value = chosen;
+
+      if (normSkt(chosen) === normSkt(item.answer)) {
+        btnEl.classList.add('correct');
+        storyScores[idx] = true;
+        fbEl.textContent = '✓ साधु! (Correct)';
+        fbEl.className = 'feedback-msg fb-ok dev';
+        document.getElementById(`story-ans-${idx}`).classList.add('open');
+      } else {
+        btnEl.classList.add('wrong');
+        storyScores[idx] = false;
+        fbEl.textContent = '✗ पुनः प्रयतताम् (Try again)';
+        fbEl.className = 'feedback-msg fb-err dev';
+      }
+      updateStoryScore();
+    }
+
+    function checkStoryInput(idx) {
+      const item = SANDHI_DATA[activeModuleIndex].story[idx];
+      const val = document.getElementById(`story-in-${idx}`).value;
+      const fbEl = document.getElementById(`story-fb-${idx}`);
+      if (!val.trim()) {
+        fbEl.textContent = 'Select an option or type an answer.';
+        fbEl.className = 'feedback-msg fb-info';
+        return;
+      }
+      if (normSkt(val) === normSkt(item.answer)) {
+        storyScores[idx] = true;
+        fbEl.textContent = '✓ साधु! (Correct)';
+        fbEl.className = 'feedback-msg fb-ok dev';
+        document.getElementById(`story-ans-${idx}`).classList.add('open');
+      } else {
+        storyScores[idx] = false;
+        fbEl.textContent = '✗ पुनः प्रयतताम् (Try again)';
+        fbEl.className = 'feedback-msg fb-err dev';
+      }
+      updateStoryScore();
+    }
+
+    function toggleStoryDrawer(idx) {
+      document.getElementById(`story-ans-${idx}`).classList.toggle('open');
+    }
+
+    function updateStoryScore() {
+      const el = document.getElementById('storyScoreVal');
+      if (el) el.textContent = storyScores.filter(Boolean).length;
+    }
+
+    function resetStory() {
+      storyScores.fill(false);
+      renderStoryArea();
+    }
+
+    // =====================================================================
+    // SECTION 6: FILL IN THE BLANKS EXERCISE
+    // =====================================================================
+    function renderBlanksArea() {
+      const m = SANDHI_DATA[activeModuleIndex];
+      document.getElementById('blanksList').innerHTML = m.blanks.map((item, idx) => `
+        <div class="ex-item">
+          <div class="blank-prompt">
+            <span class="line-badge" style="margin-right:0.45rem;">${idx + 1}</span>
+            ${item.prompt} <span style="color:var(--ink-muted); margin:0 0.35rem;">=</span> ________
+          </div>
+
+          <div class="options-row" id="blank-opts-${idx}">
+            ${item.chips.map(chip => `
+              <button type="button" class="opt-chip" onclick="pickBlankChip(${idx}, '${chip.replace(/'/g, "\\'")}', this)">${chip}</button>
+            `).join('')}
+          </div>
+
+          <div class="input-row">
+            <input type="text" id="blank-in-${idx}" class="skt-input" placeholder="Or type combined word" />
+            <button type="button" class="btn btn-primary" onclick="checkBlankInput(${idx})">Check</button>
+            <button type="button" class="btn" onclick="revealBlank(${idx})">Reveal</button>
+            <span id="blank-fb-${idx}" class="feedback-msg"></span>
+          </div>
+        </div>
+      `).join('');
+      updateBlankScore();
+    }
+
+    function pickBlankChip(idx, chosen, btnEl) {
+      const item = SANDHI_DATA[activeModuleIndex].blanks[idx];
+      const inputEl = document.getElementById(`blank-in-${idx}`);
+      const fbEl = document.getElementById(`blank-fb-${idx}`);
+      const container = document.getElementById(`blank-opts-${idx}`);
+
+      container.querySelectorAll('.opt-chip').forEach(b => b.classList.remove('correct', 'wrong'));
+      inputEl.value = chosen;
+
+      if (normSkt(chosen) === normSkt(item.answer)) {
+        btnEl.classList.add('correct');
+        blankScores[idx] = true;
+        fbEl.textContent = '✓ साधु! (Correct)';
+        fbEl.className = 'feedback-msg fb-ok dev';
+      } else {
+        btnEl.classList.add('wrong');
+        blankScores[idx] = false;
+        fbEl.textContent = '✗ पुनः प्रयतताम् (Try again)';
+        fbEl.className = 'feedback-msg fb-err dev';
+      }
+      updateBlankScore();
+    }
+
+    function checkBlankInput(idx) {
+      const item = SANDHI_DATA[activeModuleIndex].blanks[idx];
+      const val = document.getElementById(`blank-in-${idx}`).value;
+      const fbEl = document.getElementById(`blank-fb-${idx}`);
+      if (!val.trim()) {
+        fbEl.textContent = 'Select a chip or type an answer.';
+        fbEl.className = 'feedback-msg fb-info';
+        return;
+      }
+      if (normSkt(val) === normSkt(item.answer)) {
+        blankScores[idx] = true;
+        fbEl.textContent = '✓ साधु! (Correct)';
+        fbEl.className = 'feedback-msg fb-ok dev';
+      } else {
+        blankScores[idx] = false;
+        fbEl.textContent = '✗ पुनः प्रयतताम् (Try again)';
+        fbEl.className = 'feedback-msg fb-err dev';
+      }
+      updateBlankScore();
+    }
+
+    function revealBlank(idx) {
+      const item = SANDHI_DATA[activeModuleIndex].blanks[idx];
+      document.getElementById(`blank-in-${idx}`).value = item.answer;
+      const fbEl = document.getElementById(`blank-fb-${idx}`);
+      fbEl.textContent = `उत्तरम्: ${item.answer}`;
+      fbEl.className = 'feedback-msg fb-info dev';
+    }
+
+    function updateBlankScore() {
+      const el = document.getElementById('blankScoreVal');
+      if (el) el.textContent = blankScores.filter(Boolean).length;
+    }
+
+    function resetBlanks() {
+      blankScores.fill(false);
+      renderBlanksArea();
+    }
+
+    // =====================================================================
+    // INITIALIZE APPLICATION
+    // =====================================================================
+    selectModule(0);
+  </script>
+</body>
+</html>
